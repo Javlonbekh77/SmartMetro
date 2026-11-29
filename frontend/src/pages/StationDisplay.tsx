@@ -1,65 +1,15 @@
 import { useEffect, useState } from "react";
 import CarriageCard from "../components/CarriageCard";
-import { useWebSocket } from "../hooks/useWebSocket";
-import type { CarriageDisplay, StationDisplayData } from "../types/metro";
-
-// Demo data for when backend is not connected
-function demoData(): StationDisplayData {
-  const carriages: CarriageDisplay[] = [1, 2, 3, 4, 5].map((n) => {
-    const occ = Math.floor(Math.random() * 160) + 20;
-    const cap = 180;
-    const avail = Math.max(0, cap - occ);
-    const pct = (occ / cap) * 100;
-    const level = pct < 50 ? "LOW" : pct < 80 ? "MODERATE" : "HIGH";
-    return {
-      carriage_number: n,
-      estimated_occupancy: occ,
-      capacity: cap,
-      available_capacity: avail,
-      occupancy_pct: pct,
-      crowd_level: level as CarriageDisplay["crowd_level"],
-      predicted_exits: Math.floor(Math.random() * 15) + 2,
-      prediction_status: "EXPERIMENTAL",
-      stale: false,
-    };
-  });
-  return {
-    train_id: "TRAIN-001",
-    train_name: "Poyezd 001",
-    destination: "Buyuk Ipak Yo'li",
-    next_station: "Tinchlik",
-    carriages,
-    source_type: "SIMULATION",
-    connection_health: "CONNECTED",
-    last_update: new Date().toISOString(),
-    is_demo: true,
-  };
-}
+import { useMetroData } from "../hooks/useMetroData";
 
 export default function StationDisplay() {
-  const { connected, lastMessage } = useWebSocket();
-  const [data, setData] = useState<StationDisplayData>(demoData);
+  const { data, connected } = useMetroData();
   const [time, setTime] = useState(new Date());
 
-  // Update time every second
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-
-  // Refresh demo data periodically when no backend
-  useEffect(() => {
-    if (!connected) {
-      const t = setInterval(() => setData(demoData()), 3000);
-      return () => clearInterval(t);
-    }
-  }, [connected]);
-
-  // Handle WebSocket updates
-  useEffect(() => {
-    if (!lastMessage) return;
-    // TODO: map real updates to StationDisplayData
-  }, [lastMessage]);
 
   return (
     <div className="min-h-screen bg-[var(--metro-navy)] p-6 flex flex-col">
@@ -70,7 +20,10 @@ export default function StationDisplay() {
             🚇 {data.train_name}
           </h1>
           <p className="text-gray-400 text-sm mt-1">
-            Keyingi bekat: <span className="text-[var(--metro-cyan)] font-semibold">{data.next_station}</span>
+            Keyingi bekat:{" "}
+            <span className="text-[var(--metro-cyan)] font-semibold">
+              {data.next_station}
+            </span>
             {" → "}
             {data.destination}
           </p>
@@ -102,6 +55,15 @@ export default function StationDisplay() {
         </div>
       )}
 
+      {/* Live simulation banner */}
+      {!data.is_demo && (
+        <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg px-4 py-2 mb-6 text-center">
+          <span className="text-cyan-400 text-sm font-medium">
+            📡 JONLI SIMULYATSIYA — backend'dan real-time ma'lumot
+          </span>
+        </div>
+      )}
+
       {/* Carriages */}
       <div className="flex-1 flex items-center justify-center">
         <div className="flex gap-4 flex-wrap justify-center">
@@ -128,7 +90,10 @@ export default function StationDisplay() {
               <div
                 key={c.carriage_number}
                 className="w-24 h-8 rounded-sm flex items-center justify-center text-xs font-bold transition-colors"
-                style={{ background: `${color}60`, borderTop: `3px solid ${color}` }}
+                style={{
+                  background: `${color}60`,
+                  borderTop: `3px solid ${color}`,
+                }}
               >
                 V{c.carriage_number}
               </div>

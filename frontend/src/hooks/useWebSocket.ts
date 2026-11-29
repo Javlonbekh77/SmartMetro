@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { WSMessage } from "../types/metro";
 
-const WS_URL = "ws://localhost:8000/ws";
+// Use relative WS — Vite proxy handles it in dev; in prod, same host
+const WS_URL = `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws`;
 const RECONNECT_INTERVAL = 3000;
 
 export function useWebSocket() {
