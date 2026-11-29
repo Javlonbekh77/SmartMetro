@@ -22,5 +22,12 @@ async def health():
     return {"status": "ok", "version": "0.1.0"}
 
 
-# API routes will be added as modules are built
-# from app.api import trains, cameras, occupancy, movement, simulation, ws
+from app.api.trains import router as trains_router
+from app.api.cameras import router as cameras_router
+from app.api.simulation import router as simulation_router
+from app.api.ws import router as ws_router
+
+app.include_router(trains_router)
+app.include_router(cameras_router)
+app.include_router(simulation_router)
+app.include_router(ws_router)
