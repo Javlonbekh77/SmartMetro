@@ -33,6 +33,7 @@ interface CameraDemo {
 
 const EMPTY_STATS: Stats = { detected: 0, entries: 0, exits: 0, approaching: 0 };
 const TRACK_COLORS = ["#80ff00", "#00b4ff", "#80b400", "#00c8ff", "#00ffff", "#ffc800", "#ffff00", "#ffc880", "#64c8ff", "#ffc864"];
+const LIVE_PLAYBACK_RATE = 0.8;
 
 function frameAt(frames: AnalysisFrame[], time: number) {
   let start = 0;
@@ -96,6 +97,7 @@ export default function CameraView() {
   const [time, setTime] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const [liveClock, setLiveClock] = useState(() => new Date());
   const videoRef = useRef<HTMLVideoElement>(null);
   const clipId = demo?.stations[station.id]?.[vagonIdx];
   const clip = clipId ? demo?.clips[clipId] : undefined;
@@ -126,6 +128,20 @@ export default function CameraView() {
     return () => video.cancelVideoFrameCallback(callbackId);
   }, [clipId, station.id, vagonIdx]);
 
+  useEffect(() => {
+    const clock = window.setInterval(() => setLiveClock(new Date()), 1000);
+    return () => window.clearInterval(clock);
+  }, []);
+
+  const startLivePlayback = (video: HTMLVideoElement) => {
+    video.playbackRate = LIVE_PLAYBACK_RATE;
+    video.defaultPlaybackRate = LIVE_PLAYBACK_RATE;
+    if (video.duration > 0) {
+      video.currentTime = ((Date.now() / 1000) * LIVE_PLAYBACK_RATE) % video.duration;
+    }
+    void video.play().catch(() => {});
+  };
+
   const selectStation = (s: Station) => {
     if (s.id === station.id && vagonIdx === 0) return;
     setStation(s);
@@ -141,7 +157,8 @@ export default function CameraView() {
         <div className="flex items-center gap-3">
           <h1 className="text-[15px] font-semibold text-white/90 tracking-tight">AI Kamera</h1>
           <div className="flex items-center gap-1.5 bg-red-500/8 px-2 py-0.5 rounded-full">
-            <span className="text-red-400 text-[10px] font-semibold">DEMO</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+            <span className="text-red-400 text-[10px] font-semibold">LIVE</span>
           </div>
         </div>
         <span className="text-[10px] text-white/15 tracking-wide">YOLO v11 · HEAD DETECT · SMART METRO AI</span>
@@ -220,7 +237,17 @@ export default function CameraView() {
                   src={`/camera-demo/${clipId}.mp4`}
                   aria-label={`${station.name} Vagon ${vagonIdx + 1}`}
                   className="h-full w-full object-contain"
-                  autoPlay muted loop playsInline controls
+                  autoPlay muted loop playsInline
+                  disablePictureInPicture
+                  controlsList="nodownload noplaybackrate nofullscreen"
+                  onLoadedMetadata={({ currentTarget }) => startLivePlayback(currentTarget)}
+                  onPlay={({ currentTarget }) => {
+                    currentTarget.playbackRate = LIVE_PLAYBACK_RATE;
+                  }}
+                  onPause={({ currentTarget }) => {
+                    void currentTarget.play().catch(() => {});
+                  }}
+                  onContextMenu={(event) => event.preventDefault()}
                   onError={() => setVideoError(true)}
                   onTimeUpdate={({ currentTarget }) => {
                     if (!currentTarget.requestVideoFrameCallback) setTime(currentTarget.currentTime);
@@ -256,6 +283,9 @@ export default function CameraView() {
               <div className="px-2 py-0.5 rounded bg-black/70 text-[10px] text-white/60">
                 {station.vagons[vagonIdx].label}
               </div>
+            </div>
+            <div className="absolute top-3 right-3 rounded bg-black/65 px-2 py-1 font-mono text-[10px] tabular-nums text-white/75">
+              {liveClock.toLocaleDateString("uz-UZ")} · {liveClock.toLocaleTimeString("uz-UZ", { hour12: false })}
             </div>
 
           </div>
