@@ -26,8 +26,10 @@ from app.api.trains import router as trains_router
 from app.api.cameras import router as cameras_router
 from app.api.simulation import router as simulation_router
 from app.api.ws import router as ws_router
+from app.api.video_stream import router as video_router
 
 app.include_router(trains_router)
 app.include_router(cameras_router)
 app.include_router(simulation_router)
 app.include_router(ws_router)
+app.include_router(video_router)

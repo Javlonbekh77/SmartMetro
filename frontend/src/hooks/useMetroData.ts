@@ -119,7 +119,9 @@ export function useMetroData() {
     cs.stale = (p.stale as boolean) || false;
 
     if (msg.type === "occupancy_update") {
-      cs.estimated_occupancy = (p.estimated_occupancy as number) ?? 0;
+      const visible = (p.visible_person_count as number) ?? 0;
+      const estimated = (p.estimated_occupancy as number) ?? 0;
+      cs.estimated_occupancy = visible > 0 ? Math.max(visible, estimated) : estimated;
       cs.capacity = (p.capacity as number) ?? 180;
       cs.total_entries = (p.total_entries as number) ?? 0;
       cs.total_exits = (p.total_exits as number) ?? 0;

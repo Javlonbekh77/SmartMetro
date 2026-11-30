@@ -135,7 +135,12 @@ class VideoPipeline:
                 if capture is not None:
                     ok, frame = capture.read()
                     if not ok:
-                        break
+                        # Loop video files (not webcams)
+                        if isinstance(self.source, str) and not self.source.isdecimal():
+                            capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                            ok, frame = capture.read()
+                        if not ok:
+                            break
                     if frame.shape[:2] != (height, width):
                         frame = cv2.resize(frame, (width, height))
                 if self._stop.is_set():

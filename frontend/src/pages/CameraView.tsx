@@ -1,0 +1,272 @@
+import { useState, useEffect, useCallback } from "react";
+
+interface Station {
+  id: string;
+  name: string;
+  line: string;
+  color: string;
+  vagons: Vagon[];
+}
+
+interface Vagon {
+  id: number;
+  label: string;
+}
+
+interface Stats {
+  detected: number;
+  entries: number;
+  exits: number;
+  approaching: number;
+}
+
+const STATIONS: Station[] = [
+  {
+    id: "chorsu", name: "Chorsu", line: "Chilonzor", color: "#ef4444",
+    vagons: [
+      { id: 1, label: "Vagon 1" }, { id: 2, label: "Vagon 2" },
+      { id: 3, label: "Vagon 3" }, { id: 4, label: "Vagon 4" },
+      { id: 5, label: "Vagon 5" },
+    ],
+  },
+  {
+    id: "tinchlik", name: "Tinchlik", line: "O'zbekiston", color: "#3b82f6",
+    vagons: [
+      { id: 1, label: "Vagon 1" }, { id: 2, label: "Vagon 2" },
+      { id: 3, label: "Vagon 3" }, { id: 4, label: "Vagon 4" },
+      { id: 5, label: "Vagon 5" },
+    ],
+  },
+  {
+    id: "paxtakor", name: "Paxtakor", line: "Chilonzor", color: "#ef4444",
+    vagons: [
+      { id: 1, label: "Vagon 1" }, { id: 2, label: "Vagon 2" },
+      { id: 3, label: "Vagon 3" }, { id: 4, label: "Vagon 4" },
+      { id: 5, label: "Vagon 5" },
+    ],
+  },
+  {
+    id: "mustaqillik", name: "Mustaqillik", line: "O'zbekiston", color: "#3b82f6",
+    vagons: [
+      { id: 1, label: "Vagon 1" }, { id: 2, label: "Vagon 2" },
+      { id: 3, label: "Vagon 3" }, { id: 4, label: "Vagon 4" },
+      { id: 5, label: "Vagon 5" },
+    ],
+  },
+];
+
+function StatBlock({ value, label, accent }: { value: number | string; label: string; accent: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <span className="text-2xl font-bold tabular-nums" style={{ color: accent }}>{value}</span>
+      <span className="text-[10px] text-white/30 mt-0.5">{label}</span>
+    </div>
+  );
+}
+
+export default function CameraView() {
+  const [station, setStation] = useState(STATIONS[0]);
+  const [vagonIdx, setVagonIdx] = useState(0);
+  const [stats, setStats] = useState<Stats>({ detected: 0, entries: 0, exits: 0, approaching: 0 });
+
+  const pollStats = useCallback(() => {
+    fetch(`/api/video/stats?station=${station.id}`)
+      .then((r) => r.json())
+      .then(setStats)
+      .catch(() => {});
+  }, [station.id]);
+
+  useEffect(() => {
+    pollStats();
+    const iv = setInterval(pollStats, 1500);
+    return () => clearInterval(iv);
+  }, [pollStats]);
+
+  const selectStation = (s: Station) => {
+    setStation(s);
+    setVagonIdx(0);
+  };
+
+  return (
+    <div className="h-full flex flex-col gap-0 overflow-hidden">
+      {/* Top bar */}
+      <div className="flex items-center justify-between px-5 py-3 border-b border-white/[.04]">
+        <div className="flex items-center gap-3">
+          <h1 className="text-[15px] font-semibold text-white/90 tracking-tight">AI Kamera</h1>
+          <div className="flex items-center gap-1.5 bg-red-500/8 px-2 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+            <span className="text-red-400 text-[10px] font-semibold">LIVE</span>
+          </div>
+        </div>
+        <span className="text-[10px] text-white/15 tracking-wide">YOLO v11 · HEAD DETECT · SMART METRO AI</span>
+      </div>
+
+      <div className="flex-1 flex min-h-0">
+        {/* Left — station + vagon selector */}
+        <div className="w-48 shrink-0 border-r border-white/[.04] flex flex-col">
+          <div className="px-3 pt-3 pb-2">
+            <span className="text-[9px] text-white/20 uppercase tracking-widest">Stansiyalar</span>
+          </div>
+          <div className="flex-1 overflow-y-auto px-2 space-y-0.5">
+            {STATIONS.map((s) => {
+              const isActive = s.id === station.id;
+              return (
+                <div key={s.id}>
+                  <button
+                    onClick={() => selectStation(s)}
+                    className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] transition-all ${
+                      isActive
+                        ? "bg-white/[.05] text-white/90"
+                        : "text-white/30 hover:text-white/50 hover:bg-white/[.02]"
+                    }`}
+                  >
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: s.color }} />
+                    <span className="truncate">{s.name}</span>
+                    <span className="text-[9px] text-white/15 ml-auto">{s.line}</span>
+                  </button>
+
+                  {/* Vagons */}
+                  {isActive && (
+                    <div className="ml-4 mt-1 mb-2 space-y-0.5">
+                      {s.vagons.map((v, vi) => (
+                        <button
+                          key={v.id}
+                          onClick={() => setVagonIdx(vi)}
+                          className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] transition-all ${
+                            vi === vagonIdx
+                              ? "text-white/80 bg-white/[.04]"
+                              : "text-white/20 hover:text-white/40 hover:bg-white/[.02]"
+                          }`}
+                        >
+                          <svg width="12" height="12" viewBox="0 0 12 12" className="shrink-0 opacity-40">
+                            <rect x="1" y="2" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1" />
+                            <line x1="3" y1="10" x2="3" y2="11" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+                            <line x1="9" y1="10" x2="9" y2="11" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+                          </svg>
+                          <span>{v.label}</span>
+                          {vi === vagonIdx && (
+                            <span className="ml-auto w-1 h-1 rounded-full" style={{ background: s.color }} />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Center — video + stats */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Video feed */}
+          <div className="flex-1 relative bg-black min-h-0">
+            <img
+              key={`${station.id}-${vagonIdx}`}
+              src={`/api/video/feed?station=${station.id}&vagon=${vagonIdx + 1}`}
+              alt={`${station.name} V${vagonIdx + 1}`}
+              className="w-full h-full object-contain"
+            />
+
+            {/* Top-left badge */}
+            <div className="absolute top-3 left-3 flex items-center gap-1.5">
+              <div className="px-2 py-0.5 rounded text-[10px] font-semibold text-white" style={{ background: station.color }}>
+                {station.name}
+              </div>
+              <div className="px-2 py-0.5 rounded bg-black/70 text-[10px] text-white/60">
+                {station.vagons[vagonIdx].label}
+              </div>
+            </div>
+
+            {/* Bottom badges */}
+            <div className="absolute bottom-3 left-3 flex gap-1.5 text-[9px]">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">HEAD DETECT</span>
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/20">APPROACH TRACK</span>
+            </div>
+            <div className="absolute bottom-3 right-3 text-[9px] text-white/20">
+              1280×720 · 12fps
+            </div>
+          </div>
+
+          {/* Stats bar */}
+          <div className="h-20 shrink-0 border-t border-white/[.04] bg-[#060d18] flex items-center justify-around px-6">
+            <StatBlock value={stats.detected} label="Aniqlangan" accent="#10b981" />
+            <div className="w-px h-8 bg-white/[.06]" />
+            <StatBlock value={stats.entries} label="Kirganlar" accent="#22d3ee" />
+            <div className="w-px h-8 bg-white/[.06]" />
+            <StatBlock value={stats.exits} label="Chiqqanlar" accent="#f59e0b" />
+            <div className="w-px h-8 bg-white/[.06]" />
+            <StatBlock value={`~${stats.approaching}`} label="Tushishga harakat" accent="#a78bfa" />
+          </div>
+        </div>
+
+        {/* Right — detail panel */}
+        <div className="w-56 shrink-0 border-l border-white/[.04] flex flex-col bg-[#060d18]/50">
+          <div className="px-4 pt-4 pb-3 border-b border-white/[.04]">
+            <span className="text-[9px] text-white/20 uppercase tracking-widest">Tafsilotlar</span>
+          </div>
+
+          {/* Station info */}
+          <div className="px-4 py-3 border-b border-white/[.04]">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="w-2.5 h-2.5 rounded-full" style={{ background: station.color }} />
+              <span className="text-[13px] font-medium text-white/80">{station.name}</span>
+            </div>
+            <div className="text-[11px] text-white/25">
+              {station.line} liniyasi · {station.vagons[vagonIdx].label}
+            </div>
+          </div>
+
+          {/* AI Detection stats */}
+          <div className="px-4 py-3 space-y-3">
+            <div className="text-[9px] text-white/20 uppercase tracking-widest mb-2">AI Natijalar</div>
+
+            <div className="rounded-lg bg-emerald-500/[.06] border border-emerald-500/10 p-3">
+              <div className="text-[10px] text-emerald-400/60 mb-1">Aniqlangan odamlar</div>
+              <div className="text-3xl font-bold tabular-nums text-emerald-400">{stats.detected}</div>
+            </div>
+
+            <div className="rounded-lg bg-violet-500/[.06] border border-violet-500/10 p-3">
+              <div className="text-[10px] text-violet-400/60 mb-1">Tushishga harakat qilmoqda</div>
+              <div className="text-3xl font-bold tabular-nums text-violet-400">~{stats.approaching}</div>
+              <div className="text-[9px] text-violet-400/30 mt-1">taxminiy · harakat tahlili</div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-lg bg-cyan-500/[.06] border border-cyan-500/10 p-2.5">
+                <div className="text-[9px] text-cyan-400/50 mb-0.5">Kirish</div>
+                <div className="text-xl font-bold tabular-nums text-cyan-400">{stats.entries}</div>
+              </div>
+              <div className="rounded-lg bg-amber-500/[.06] border border-amber-500/10 p-2.5">
+                <div className="text-[9px] text-amber-400/50 mb-0.5">Chiqish</div>
+                <div className="text-xl font-bold tabular-nums text-amber-400">{stats.exits}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Vagon occupancy estimate */}
+          <div className="px-4 py-3 border-t border-white/[.04] mt-auto">
+            <div className="text-[9px] text-white/20 uppercase tracking-widest mb-2">Vagon holati</div>
+            <div className="flex items-center gap-2">
+              <div className="flex-1 h-2 rounded-full bg-white/[.04] overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{
+                    width: `${Math.min(100, Math.round((stats.detected / 40) * 100))}%`,
+                    background: stats.detected > 30 ? "#ef4444" : stats.detected > 15 ? "#eab308" : "#10b981",
+                  }}
+                />
+              </div>
+              <span className="text-[10px] tabular-nums text-white/30">
+                {Math.min(100, Math.round((stats.detected / 40) * 100))}%
+              </span>
+            </div>
+            <div className="text-[9px] text-white/15 mt-1">
+              {stats.detected > 30 ? "Gavjum" : stats.detected > 15 ? "O'rtacha" : "Bo'sh"}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,66 +1,73 @@
 import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
-import StationDisplay from "./pages/StationDisplay";
-import Simulation from "./pages/Simulation";
+import { useState } from "react";
+import Monitoring from "./pages/Monitoring";
+import CameraView from "./pages/CameraView";
+import MetroMap from "./pages/MetroMap";
 import "./index.css";
 
-function Sidebar() {
-  const links = [
-    { to: "/", label: "📊 Boshqaruv", end: true },
-    { to: "/station-display", label: "🖥️ Stansiya monitor" },
-    { to: "/simulation", label: "🎮 Simulyatsiya" },
-  ];
+const NAV = [
+  { to: "/", icon: "◉", label: "Monitoring", end: true },
+  { to: "/camera", icon: "◎", label: "Kamera" },
+  { to: "/map", icon: "◈", label: "Xarita" },
+];
+
+function Sidebar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
   return (
-    <nav className="w-56 bg-[var(--metro-dark)] border-r border-white/10 p-4 flex flex-col gap-1 shrink-0">
-      <h1 className="text-lg font-bold text-[var(--metro-cyan)] mb-4 tracking-tight">
-        SMART METRO AI
-      </h1>
-      {links.map((l) => (
-        <NavLink
-          key={l.to}
-          to={l.to}
-          end={l.end}
-          className={({ isActive }) =>
-            `px-3 py-2 rounded text-sm transition-colors ${
-              isActive
-                ? "bg-[var(--metro-cyan)]/15 text-[var(--metro-cyan)]"
-                : "text-gray-400 hover:text-white hover:bg-white/5"
-            }`
-          }
-        >
-          {l.label}
-        </NavLink>
-      ))}
-      <div className="mt-auto text-xs text-gray-600 pt-4">
-        Hackathon MVP v0.1
+    <nav
+      className={`${collapsed ? "w-16" : "w-56"} bg-[#060d18] flex flex-col shrink-0 transition-all duration-300 border-r border-white/[.04]`}
+    >
+      <button
+        onClick={toggle}
+        className="h-14 flex items-center justify-center gap-2.5 border-b border-white/[.04] hover:bg-white/[.02] transition"
+      >
+        <span className="text-lg text-teal-400">🚇</span>
+        {!collapsed && (
+          <span className="text-[13px] font-semibold tracking-tight text-white/90">
+            Smart Metro
+          </span>
+        )}
+      </button>
+
+      <div className="flex-1 py-3 px-2 flex flex-col gap-0.5">
+        {NAV.map((l) => (
+          <NavLink
+            key={l.to}
+            to={l.to}
+            end={l.end}
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 rounded-lg transition-all duration-200 ${
+                collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2.5"
+              } ${
+                isActive
+                  ? "bg-teal-500/[.12] text-teal-400"
+                  : "text-white/40 hover:text-white/70 hover:bg-white/[.03]"
+              }`
+            }
+          >
+            <span className="text-sm font-mono">{l.icon}</span>
+            {!collapsed && <span className="text-[13px]">{l.label}</span>}
+          </NavLink>
+        ))}
       </div>
     </nav>
   );
 }
 
 export default function App() {
+  const [collapsed, setCollapsed] = useState(true);
+
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Station display is fullscreen — no sidebar */}
-        <Route path="/station-display" element={<StationDisplay />} />
-
-        {/* Admin routes with sidebar */}
-        <Route
-          path="*"
-          element={
-            <div className="flex h-screen">
-              <Sidebar />
-              <main className="flex-1 overflow-auto p-6">
-                <Routes>
-                  <Route path="/" element={<Dashboard />} />
-                  <Route path="/simulation" element={<Simulation />} />
-                </Routes>
-              </main>
-            </div>
-          }
-        />
-      </Routes>
+      <div className="flex h-screen bg-[#0a1120] text-white/90 overflow-hidden font-['Inter',system-ui,sans-serif]">
+        <Sidebar collapsed={collapsed} toggle={() => setCollapsed((c) => !c)} />
+        <main className="flex-1 overflow-auto">
+          <Routes>
+            <Route path="/" element={<Monitoring />} />
+            <Route path="/camera" element={<CameraView />} />
+            <Route path="/map" element={<MetroMap />} />
+          </Routes>
+        </main>
+      </div>
     </BrowserRouter>
   );
 }

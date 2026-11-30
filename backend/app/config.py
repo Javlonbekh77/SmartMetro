@@ -6,8 +6,8 @@ BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
 # CV defaults
 DEFAULT_MODEL = "yolo11n.pt"  # lightweight, fast
-DEFAULT_CONFIDENCE = 0.4
-DEFAULT_IOU = 0.5
+DEFAULT_CONFIDENCE = 0.15
+DEFAULT_IOU = 0.25
 DEFAULT_RESOLUTION = (640, 480)
 DEFAULT_FPS_TARGET = 30
 
