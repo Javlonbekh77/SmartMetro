@@ -5,16 +5,15 @@ const CAPACITY = 180;
 interface StationCfg {
   id: string;
   name: string;
-  lineNum: number;
   lineColor: string;
   dirs: [string, string];
 }
 
 const STATIONS: StationCfg[] = [
-  { id: "chorsu", name: "Chorsu", lineNum: 2, lineColor: "#3b82f6", dirs: ["Beruniy", "Do'stlik"] },
-  { id: "tinchlik", name: "Tinchlik", lineNum: 2, lineColor: "#3b82f6", dirs: ["Beruniy", "Do'stlik"] },
-  { id: "paxtakor", name: "Paxtakor", lineNum: 1, lineColor: "#ef4444", dirs: ["Buyuk Ipak Yo'li", "Chinor"] },
-  { id: "mustaqillik", name: "Mustaqillik maydoni", lineNum: 2, lineColor: "#3b82f6", dirs: ["Beruniy", "Do'stlik"] },
+  { id: "chorsu", name: "Chorsu", lineColor: "#3b82f6", dirs: ["Beruniy", "Do'stlik"] },
+  { id: "tinchlik", name: "Tinchlik", lineColor: "#3b82f6", dirs: ["Beruniy", "Do'stlik"] },
+  { id: "paxtakor", name: "Paxtakor", lineColor: "#ef4444", dirs: ["Buyuk Ipak Yo'li", "Chinor"] },
+  { id: "mustaqillik", name: "Mustaqillik maydoni", lineColor: "#3b82f6", dirs: ["Beruniy", "Do'stlik"] },
 ];
 
 function rand(a: number, b: number) {
@@ -28,20 +27,29 @@ function occColor(pct: number) {
 }
 
 interface DirData {
-  trainId: string;
-  eta: number;
-  vagons: { occupancy: number; exits: number }[];
+  etaSeconds: number;
+  vagons: { occupancy: number; exitRange: [number, number] }[];
 }
 
-function genDir(seed: number): DirData {
-  return {
-    trainId: `P-${String(seed).padStart(3, "0")}`,
-    eta: rand(1, 4),
-    vagons: Array.from({ length: 5 }, () => {
+function genVagons(): DirData["vagons"] {
+  return Array.from({ length: 5 }, () => {
       const occ = rand(85, 172);
-      return { occupancy: occ, exits: rand(3, Math.round(occ * 0.18)) };
-    }),
+      const ranges: [number, number][] = [[5, 10], [10, 15], [15, 20]];
+      return { occupancy: occ, exitRange: ranges[rand(0, ranges.length - 1)] };
+  });
+}
+
+function genDir(): DirData {
+  return {
+    etaSeconds: rand(90, 240),
+    vagons: genVagons(),
   };
+}
+
+function formatCountdown(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
 function PersonIcon({ color, x, y, scale = 1 }: { color: string; x: number; y: number; scale?: number }) {
@@ -53,17 +61,25 @@ function PersonIcon({ color, x, y, scale = 1 }: { color: string; x: number; y: n
   );
 }
 
-function TrainSVG({ vagons, dir }: { vagons: DirData["vagons"]; dir: 0 | 1 }) {
+function TrainSVG({ vagons, direction }: { vagons: DirData["vagons"]; direction: 0 | 1 }) {
   const vW = 130;
   const noseW = 42;
-  const trainH = 100;
+  const trainH = 92;
   const totalW = noseW + vagons.length * vW + noseW;
-  const y0 = 6;
-  const bodyY = y0;
+  const bodyY = 10;
   const bodyH = trainH;
+  const forecastStart = -115;
+  const forecastEnd = noseW + vagons.length * vW;
+  const rearLabel = direction === 0 ? "Orqa" : "Oldi";
+  const frontLabel = direction === 0 ? "Oldi" : "Orqa";
 
   return (
-    <svg viewBox={`0 0 ${totalW} ${trainH + 58}`} className="w-full" preserveAspectRatio="xMidYMid meet">
+    <svg viewBox={`${forecastStart} 0 ${totalW - forecastStart} ${trainH + 66}`} className="w-full" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <clipPath id="forecast-bar-clip">
+          <rect x={forecastStart} y={bodyY + bodyH + 17} width={forecastEnd - forecastStart} height="34" rx="17" />
+        </clipPath>
+      </defs>
       {/* Rear nose */}
       <path
         d={`M${noseW},${bodyY + 4} L16,${bodyY + 4} Q3,${bodyY + 4} 3,${bodyY + 20} L3,${bodyY + bodyH - 20} Q3,${bodyY + bodyH - 4} 16,${bodyY + bodyH - 4} L${noseW},${bodyY + bodyH - 4}`}
@@ -72,17 +88,17 @@ function TrainSVG({ vagons, dir }: { vagons: DirData["vagons"]; dir: 0 | 1 }) {
       {/* Rear headlight */}
       <circle cx="12" cy={bodyY + 24} r="5.5" fill="#ef4444" opacity="0.6" />
       <circle cx="12" cy={bodyY + bodyH - 24} r="5.5" fill="#ef4444" opacity="0.6" />
-      {/* Rear label */}
-      <text x={noseW / 2} y={bodyY + bodyH + 18} textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="12" fontWeight="600" fontFamily="system-ui">
-        {dir === 0 ? "Orqa" : "Old"}
+      <text x={noseW / 2} y={bodyY + bodyH / 2 + 3} textAnchor="middle"
+        fill="rgba(255,255,255,0.62)" fontSize="8" fontWeight="700" fontFamily="system-ui">
+        {rearLabel}
       </text>
-
       {/* Vagon bodies */}
       {vagons.map((v, vi) => {
         const pct = Math.round((v.occupancy / CAPACITY) * 100);
         const color = occColor(pct);
         const vx = noseW + vi * vW;
         const personCount = Math.min(Math.round(pct / 20), 5);
+        const [exitMin, exitMax] = v.exitRange;
 
         return (
           <g key={vi}>
@@ -96,6 +112,10 @@ function TrainSVG({ vagons, dir }: { vagons: DirData["vagons"]; dir: 0 | 1 }) {
             {/* Windows */}
             <rect x={vx + 10} y={bodyY + 12} width={vW - 20} height="20" rx="4"
               fill={`${color}12`} stroke={`${color}40`} strokeWidth="1" />
+            <text x={vx + vW / 2} y={bodyY + 27} textAnchor="middle" fill={color}
+              fontSize="16" fontWeight="800" fontFamily="system-ui">
+              {pct}%
+            </text>
             {/* Door indicators */}
             <rect x={vx + vW / 2 - 10} y={bodyY + bodyH - 16} width="20" height="8" rx="2"
               fill={`${color}25`} stroke={`${color}50`} strokeWidth="0.8" />
@@ -118,20 +138,35 @@ function TrainSVG({ vagons, dir }: { vagons: DirData["vagons"]; dir: 0 | 1 }) {
             <circle cx={vx + 22} cy={bodyY + bodyH - 1} r="7" fill="#0c1626" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
             <circle cx={vx + vW - 22} cy={bodyY + bodyH - 1} r="7" fill="#0c1626" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
 
-            {/* Pct + exit count below */}
-            <text x={vx + vW / 2} y={bodyY + bodyH + 22} textAnchor="middle" fill={color}
-              fontSize="18" fontWeight="800" fontFamily="system-ui">
-              {pct}%
+            {/* Forecast cell aligned directly below its carriage. */}
+            <rect x={vx} y={bodyY + bodyH + 17} width={vW} height="34"
+              fill="rgba(34,211,238,0.07)" stroke="rgba(34,211,238,0.36)" strokeWidth="1"
+              clipPath="url(#forecast-bar-clip)" />
+            <text x={vx + vW / 2 - 27} y={bodyY + bodyH + 41} textAnchor="middle"
+              fill="#67e8f9" fontSize="23" fontWeight="900" fontFamily="system-ui">
+              ↓
             </text>
-            {v.exits > 0 && (
-              <text x={vx + vW / 2} y={bodyY + bodyH + 36} textAnchor="middle" fill="rgba(255,255,255,0.35)"
-                fontSize="11" fontFamily="system-ui">
-                ~{v.exits} tushadi
-              </text>
-            )}
+            <text x={vx + vW / 2 + 20} y={bodyY + bodyH + 39} textAnchor="middle"
+              fill="#67e8f9" fontSize="12.5" fontWeight="900" fontFamily="system-ui">
+              {exitMin}–{exitMax} kishi
+            </text>
           </g>
         );
       })}
+
+      {/* One continuous forecast bar keeps every value aligned to its carriage. */}
+      <rect x={forecastStart} y={bodyY + bodyH + 17} width={forecastEnd - forecastStart} height="34" rx="17"
+        fill="none" stroke="rgba(34,211,238,0.72)" strokeWidth="1.2" />
+      <line x1={noseW} y1={bodyY + bodyH + 22} x2={noseW} y2={bodyY + bodyH + 46}
+        stroke="rgba(34,211,238,0.5)" strokeWidth="1" />
+      <text x={(forecastStart + noseW) / 2} y={bodyY + bodyH + 32} textAnchor="middle"
+        fill="#a5f3fc" fontSize="10.5" fontWeight="700" fontFamily="system-ui">
+        Tushuvchilar
+      </text>
+      <text x={(forecastStart + noseW) / 2} y={bodyY + bodyH + 44} textAnchor="middle"
+        fill="#a5f3fc" fontSize="10.5" fontWeight="700" fontFamily="system-ui">
+        soni
+      </text>
 
       {/* Front nose */}
       <path
@@ -141,14 +176,13 @@ function TrainSVG({ vagons, dir }: { vagons: DirData["vagons"]; dir: 0 | 1 }) {
       {/* Front headlight */}
       <circle cx={totalW - 12} cy={bodyY + 24} r="5.5" fill="#fbbf24" opacity="0.7" />
       <circle cx={totalW - 12} cy={bodyY + bodyH - 24} r="5.5" fill="#fbbf24" opacity="0.7" />
+      <text x={totalW - noseW / 2} y={bodyY + bodyH / 2 + 3} textAnchor="middle"
+        fill="rgba(255,255,255,0.72)" fontSize="8" fontWeight="700" fontFamily="system-ui">
+        {frontLabel}
+      </text>
       {/* Windshield */}
       <rect x={totalW - 24} y={bodyY + 14} width="14" height="20" rx="4"
         fill="rgba(100,200,255,0.1)" stroke="rgba(100,200,255,0.2)" strokeWidth="0.8" />
-      {/* Front label */}
-      <text x={noseW + vagons.length * vW + noseW / 2} y={bodyY + bodyH + 18} textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="12" fontWeight="600" fontFamily="system-ui">
-        {dir === 0 ? "Old" : "Orqa"}
-      </text>
-
       {/* Rail line */}
       <line x1="0" y1={bodyY + bodyH + 5} x2={totalW} y2={bodyY + bodyH + 5}
         stroke="rgba(255,255,255,0.08)" strokeWidth="3" />
@@ -158,8 +192,8 @@ function TrainSVG({ vagons, dir }: { vagons: DirData["vagons"]; dir: 0 | 1 }) {
 
 export default function Monitoring() {
   const [si, setSi] = useState(0);
-  const [dirs, setDirs] = useState<[DirData, DirData]>(() => [genDir(1), genDir(2)]);
-  const [now, setNow] = useState(new Date());
+  const [dirs, setDirs] = useState<[DirData, DirData]>(() => [genDir(), genDir()]);
+  const [now, setNow] = useState(() => new Date());
   const st = STATIONS[si];
 
   useEffect(() => {
@@ -168,21 +202,35 @@ export default function Monitoring() {
   }, []);
 
   useEffect(() => {
-    setDirs([genDir(si * 2 + 1), genDir(si * 2 + 2)]);
-    const iv = setInterval(() => setDirs([genDir(si * 2 + 1), genDir(si * 2 + 2)]), 10000);
-    return () => clearInterval(iv);
-  }, [si]);
+    const countdown = setInterval(() => {
+      setDirs((current) => current.map((dir) =>
+        dir.etaSeconds <= 1 ? genDir() : { ...dir, etaSeconds: dir.etaSeconds - 1 }
+      ) as [DirData, DirData]);
+    }, 1000);
+    const refreshData = setInterval(() => {
+      setDirs((current) => current.map((dir) => ({ ...dir, vagons: genVagons() })) as [DirData, DirData]);
+    }, 10000);
+    return () => {
+      clearInterval(countdown);
+      clearInterval(refreshData);
+    };
+  }, []);
 
   const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
   return (
     <div className="h-full flex flex-col overflow-hidden" style={{ background: "#070e1a" }}>
-      {/* Station selector */}
-      <div className="flex items-center gap-1.5 px-5 py-2.5 border-b border-cyan-900/30">
+      {/* Single task-focused header: select a station, then read the carriages. */}
+      <div className="flex items-center gap-2 px-5 py-3 border-b border-cyan-900/30">
+        <h1 className="mr-3 text-base font-bold text-white/90">Vagonlar holati</h1>
+        <span className="text-xs text-white/35">Stansiya</span>
         {STATIONS.map((s, i) => (
           <button
             key={s.id}
-            onClick={() => setSi(i)}
+            onClick={() => {
+              setSi(i);
+              setDirs([genDir(), genDir()]);
+            }}
             className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               i === si
                 ? "text-cyan-300 bg-cyan-500/10 border border-cyan-500/30"
@@ -192,15 +240,22 @@ export default function Monitoring() {
             {s.name}
           </button>
         ))}
-        <span className="ml-auto text-white/15 text-xs tabular-nums">{timeStr}</span>
+        <div className="ml-auto flex items-center gap-4 text-xs">
+          <div className="flex items-center gap-2 text-white/45">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span>Bo‘shroq</span>
+            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            <span>O‘rtacha</span>
+            <span className="h-2 w-2 rounded-full bg-red-400" />
+            <span>Gavjum</span>
+          </div>
+          <span className="text-white/20 tabular-nums">{timeStr}</span>
+        </div>
       </div>
 
       {/* Two direction panels */}
       <div className="flex-1 flex flex-col gap-2 p-3 overflow-auto min-h-0">
         {dirs.map((dir, di) => {
-          const totalOcc = dir.vagons.reduce((s, v) => s + v.occupancy, 0);
-          const totalExits = dir.vagons.reduce((s, v) => s + v.exits, 0);
-
           return (
             <div
               key={di}
@@ -211,45 +266,22 @@ export default function Monitoring() {
               }}
             >
               {/* Header */}
-              <div className="flex items-center gap-3 px-5 py-2 shrink-0" style={{ borderBottom: "1px solid rgba(6,182,212,0.08)" }}>
-                <span
-                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                  style={{ background: `${st.lineColor}20`, color: st.lineColor }}
-                >
-                  {st.lineNum}-yo'nalish
-                </span>
-                <span className="text-white font-bold">{st.name}</span>
-                <span className="text-white/15">|</span>
-                <span className="text-cyan-400 font-semibold text-sm">
-                  {di === 0 ? "→" : "←"} {st.dirs[di]}
-                </span>
-                <div className="ml-auto flex items-center gap-4 text-xs text-white/30">
-                  <span>Poyezd <span className="text-white/60 font-bold">{dir.trainId}</span></span>
-                  <span>Kelish <span className="text-white font-black text-base">~{dir.eta}</span> daq</span>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-2 shrink-0" style={{ borderBottom: "1px solid rgba(6,182,212,0.08)" }}>
+                <div className="flex items-center gap-3">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: st.lineColor }} />
+                  <span className="text-white/85 font-bold">{st.dirs[di]} tomonga</span>
                 </div>
+                <div className="flex items-center gap-3 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-5 py-1 text-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.08)]">
+                  <span className="text-xs text-cyan-100/55">Keyingi poyezd</span>
+                  <span className="font-mono text-xl font-black tabular-nums">{formatCountdown(dir.etaSeconds)}</span>
+                </div>
+                <div />
               </div>
 
-              {/* Train SVG + summary */}
-              <div className="flex-1 flex items-center px-4 py-2 gap-4">
+              {/* The carriage row is the only visual focus in each direction. */}
+              <div className="flex-1 flex items-center px-6 py-2">
                 <div className="flex-1 flex items-center justify-center">
-                  <TrainSVG vagons={dir.vagons} dir={di as 0 | 1} />
-                </div>
-
-                {/* Summary column */}
-                <div className="w-px h-3/4 bg-white/[.04]" />
-                <div className="w-[110px] shrink-0 flex flex-col gap-2.5 text-right">
-                  <div>
-                    <div className="text-white/25 text-[10px]">Jami</div>
-                    <div className="text-white text-2xl font-black tabular-nums">{totalOcc}</div>
-                  </div>
-                  <div>
-                    <div className="text-white/25 text-[10px]">Bo'sh joy</div>
-                    <div className="text-emerald-400 text-lg font-bold tabular-nums">{CAPACITY * 5 - totalOcc}</div>
-                  </div>
-                  <div>
-                    <div className="text-white/25 text-[10px]">Tushish</div>
-                    <div className="text-cyan-400 text-lg font-bold tabular-nums">~{totalExits}</div>
-                  </div>
+                  <TrainSVG vagons={dir.vagons} direction={di as 0 | 1} />
                 </div>
               </div>
             </div>

@@ -14,82 +14,94 @@ interface Line {
   stations: Station[];
 }
 
-// Schematic metro map — clean horizontal/vertical/diagonal lines
+// Toshkent metro topology based on the official-style passenger map.
 const LINES: Line[] = [
   {
     id: "chilonzor",
-    name: "Chilonzor",
-    color: "#ef4444",
+    name: "Chilonzor yo‘li",
+    color: "#dc2626",
     stations: [
-      { name: "Buyuk Ipak Yo'li", x: 160, y: 70, labelDir: "l" },
-      { name: "Pushkin", x: 200, y: 110, labelDir: "l" },
-      { name: "Hamid Olimjon", x: 240, y: 150, labelDir: "l" },
-      { name: "Oybek", x: 280, y: 190, labelDir: "l" },
-      { name: "Kosmonavtlar", x: 320, y: 230, labelDir: "l" },
-      { name: "O'zbekiston", x: 360, y: 270, labelDir: "bl" },
-      { name: "Paxtakor", x: 400, y: 310, labelDir: "l" },
-      { name: "Xalqlar Do'stligi", x: 400, y: 360, labelDir: "l" },
-      { name: "Milliy Bog'", x: 400, y: 400, labelDir: "l" },
-      { name: "Novza", x: 400, y: 440, labelDir: "l" },
-      { name: "Mirzo Ulug'bek", x: 400, y: 480, labelDir: "l" },
-      { name: "Chilonzor", x: 400, y: 520, labelDir: "l" },
-      { name: "Olmazor", x: 400, y: 560, labelDir: "l" },
-      { name: "Choshtepa", x: 400, y: 600, labelDir: "l" },
+      { name: "Buyuk Ipak Yo‘li", x: 825, y: 95, labelDir: "r" },
+      { name: "Pushkin", x: 825, y: 140, labelDir: "r" },
+      { name: "Hamid Olimjon", x: 825, y: 185, labelDir: "r" },
+      { name: "Amir Temur xiyoboni", x: 670, y: 250, labelDir: "br" },
+      { name: "Mustaqillik maydoni", x: 555, y: 250, labelDir: "t" },
+      { name: "Paxtakor", x: 420, y: 250, labelDir: "br" },
+      { name: "Xalqlar do‘stligi", x: 300, y: 340, labelDir: "l" },
+      { name: "Milliy bog‘", x: 240, y: 385, labelDir: "l" },
+      { name: "Novza", x: 240, y: 420, labelDir: "r" },
+      { name: "Mirzo Ulug‘bek", x: 240, y: 455, labelDir: "r" },
+      { name: "Chilonzor", x: 240, y: 490, labelDir: "r" },
+      { name: "Olmazor", x: 240, y: 525, labelDir: "r" },
+      { name: "Choshtepa", x: 240, y: 560, labelDir: "r" },
+      { name: "O‘zgarish", x: 240, y: 595, labelDir: "r" },
+      { name: "Sergeli", x: 240, y: 630, labelDir: "r" },
+      { name: "Yangihayot", x: 240, y: 665, labelDir: "r" },
+      { name: "Chinor", x: 240, y: 700, labelDir: "tl" },
     ],
   },
   {
     id: "uzbekiston",
-    name: "O'zbekiston",
-    color: "#3b82f6",
+    name: "O‘zbekiston yo‘li",
+    color: "#2563eb",
     stations: [
-      { name: "Beruniy", x: 80, y: 310, labelDir: "b" },
-      { name: "Tinchlik", x: 140, y: 310, labelDir: "b" },
-      { name: "Chorsu", x: 200, y: 310, labelDir: "b" },
-      { name: "G'afur G'ulom", x: 270, y: 310, labelDir: "b" },
-      { name: "Alisher Navoiy", x: 340, y: 310, labelDir: "b" },
-      { name: "Paxtakor", x: 400, y: 310, labelDir: "r" },
-      { name: "Mustaqillik", x: 470, y: 310, labelDir: "b" },
-      { name: "Amir Temur", x: 540, y: 310, labelDir: "b" },
-      { name: "Yunus Rajabiy", x: 610, y: 310, labelDir: "b" },
-      { name: "Oybek", x: 650, y: 270, labelDir: "r" },
-      { name: "Kosmonavtlar", x: 690, y: 230, labelDir: "r" },
-      { name: "Toshkent", x: 730, y: 190, labelDir: "r" },
-      { name: "Mashinasozlar", x: 770, y: 150, labelDir: "r" },
-      { name: "Do'stlik", x: 810, y: 110, labelDir: "r" },
+      { name: "Beruniy", x: 300, y: 65, labelDir: "r" },
+      { name: "Tinchlik", x: 300, y: 115, labelDir: "r" },
+      { name: "Chorsu", x: 300, y: 165, labelDir: "r" },
+      { name: "G‘afur G‘ulom", x: 350, y: 215, labelDir: "tr" },
+      { name: "Alisher Navoiy", x: 405, y: 250, labelDir: "tl" },
+      { name: "O‘zbekiston", x: 420, y: 320, labelDir: "r" },
+      { name: "Kosmonavtlar", x: 420, y: 390, labelDir: "b" },
+      { name: "Oybek", x: 630, y: 390, labelDir: "bl" },
+      { name: "Toshkent", x: 770, y: 420, labelDir: "r" },
+      { name: "Mashinasozlar", x: 770, y: 465, labelDir: "r" },
+      { name: "Do‘stlik", x: 770, y: 510, labelDir: "l" },
     ],
   },
   {
     id: "yunusobod",
-    name: "Yunusobod",
-    color: "#22c55e",
+    name: "Yunusobod yo‘li",
+    color: "#16a34a",
     stations: [
-      { name: "Turkiston", x: 540, y: 70, labelDir: "r" },
-      { name: "Yunusobod", x: 540, y: 110, labelDir: "r" },
-      { name: "Shahriston", x: 540, y: 150, labelDir: "r" },
-      { name: "Bodomzor", x: 540, y: 190, labelDir: "r" },
-      { name: "Minor", x: 540, y: 230, labelDir: "r" },
-      { name: "Abdulla Qodiriy", x: 540, y: 270, labelDir: "r" },
-      { name: "Amir Temur", x: 540, y: 310, labelDir: "t" },
+      { name: "Turkiston", x: 650, y: 50, labelDir: "l" },
+      { name: "Yunusobod", x: 650, y: 85, labelDir: "l" },
+      { name: "Shahriston", x: 650, y: 120, labelDir: "l" },
+      { name: "Bodomzor", x: 650, y: 155, labelDir: "l" },
+      { name: "Minor", x: 650, y: 190, labelDir: "l" },
+      { name: "Abdulla Qodiriy", x: 650, y: 225, labelDir: "l" },
+      { name: "Yunus Rajabiy", x: 650, y: 250, labelDir: "tr" },
+      { name: "Ming O‘rik", x: 650, y: 390, labelDir: "tr" },
     ],
   },
   {
-    id: "sirgali",
-    name: "Sirg'ali",
-    color: "#eab308",
+    id: "mustaqillik",
+    name: "30 yillik yo‘li",
+    color: "#e5e500",
     stations: [
-      { name: "Choshtepa", x: 400, y: 600, labelDir: "r" },
-      { name: "O'zgarish", x: 340, y: 600, labelDir: "b" },
-      { name: "Sergeli", x: 280, y: 600, labelDir: "b" },
-      { name: "Yangihayot", x: 220, y: 600, labelDir: "b" },
-      { name: "Chinor", x: 160, y: 600, labelDir: "b" },
+      { name: "Texnopark", x: 790, y: 525, labelDir: "r" },
+      { name: "Yashnobod", x: 790, y: 555, labelDir: "r" },
+      { name: "Tuzel", x: 790, y: 585, labelDir: "r" },
+      { name: "Olmos", x: 790, y: 615, labelDir: "r" },
+      { name: "Rohat", x: 790, y: 645, labelDir: "r" },
+      { name: "Yangiobod", x: 780, y: 675, labelDir: "r" },
+      { name: "Qo‘yliq", x: 730, y: 700, labelDir: "b" },
+      { name: "Matonat", x: 660, y: 700, labelDir: "b" },
+      { name: "Qiyot", x: 590, y: 700, labelDir: "b" },
+      { name: "Tolariq", x: 520, y: 700, labelDir: "b" },
+      { name: "Xonobod", x: 450, y: 700, labelDir: "b" },
+      { name: "Quruvchilar", x: 380, y: 700, labelDir: "b" },
+      { name: "Turon", x: 310, y: 700, labelDir: "b" },
+      { name: "Qipchoq", x: 260, y: 700, labelDir: "tr" },
     ],
   },
 ];
 
 const TRANSFERS = [
-  { name: "Paxtakor", x: 400, y: 310, lines: ["chilonzor", "uzbekiston"] },
-  { name: "Amir Temur", x: 540, y: 310, lines: ["uzbekiston", "yunusobod"] },
-  { name: "Choshtepa", x: 400, y: 600, lines: ["chilonzor", "sirgali"] },
+  { names: ["Paxtakor", "Alisher Navoiy"], points: [[420, 250], [405, 250]] },
+  { names: ["Amir Temur xiyoboni", "Yunus Rajabiy"], points: [[670, 250], [650, 250]] },
+  { names: ["Oybek", "Ming O‘rik"], points: [[630, 390], [650, 390]] },
+  { names: ["Do‘stlik", "Texnopark"], points: [[770, 510], [790, 525]] },
+  { names: ["Chinor", "Qipchoq"], points: [[240, 700], [260, 700]] },
 ];
 
 interface Train {
@@ -104,17 +116,30 @@ interface Train {
 
 export default function MetroMap() {
   const [trains, setTrains] = useState<Train[]>([
-    { id: "P-01", line: "chilonzor", fromIdx: 2, toIdx: 3, progress: 0.3, passengers: 142, dir: 1 },
-    { id: "P-02", line: "chilonzor", fromIdx: 10, toIdx: 9, progress: 0.4, passengers: 105, dir: -1 },
-    { id: "P-03", line: "chilonzor", fromIdx: 9, toIdx: 10, progress: 0.6, passengers: 87, dir: 1 },
-    { id: "P-04", line: "uzbekiston", fromIdx: 1, toIdx: 2, progress: 0.5, passengers: 165, dir: 1 },
-    { id: "P-05", line: "uzbekiston", fromIdx: 8, toIdx: 7, progress: 0.3, passengers: 130, dir: -1 },
-    { id: "P-06", line: "uzbekiston", fromIdx: 7, toIdx: 8, progress: 0.4, passengers: 94, dir: 1 },
-    { id: "P-07", line: "yunusobod", fromIdx: 1, toIdx: 2, progress: 0.7, passengers: 73, dir: 1 },
-    { id: "P-08", line: "yunusobod", fromIdx: 5, toIdx: 4, progress: 0.5, passengers: 98, dir: -1 },
-    { id: "P-09", line: "yunusobod", fromIdx: 5, toIdx: 6, progress: 0.3, passengers: 118, dir: 1 },
-    { id: "P-10", line: "sirgali", fromIdx: 1, toIdx: 2, progress: 0.5, passengers: 56, dir: 1 },
-    { id: "P-11", line: "sirgali", fromIdx: 3, toIdx: 2, progress: 0.6, passengers: 44, dir: -1 },
+    { id: "P-01", line: "chilonzor", fromIdx: 1, toIdx: 2, progress: 0.25, passengers: 142, dir: 1 },
+    { id: "P-02", line: "chilonzor", fromIdx: 5, toIdx: 6, progress: 0.65, passengers: 105, dir: 1 },
+    { id: "P-03", line: "chilonzor", fromIdx: 10, toIdx: 9, progress: 0.4, passengers: 87, dir: -1 },
+    { id: "P-04", line: "chilonzor", fromIdx: 15, toIdx: 14, progress: 0.72, passengers: 126, dir: -1 },
+    { id: "P-05", line: "uzbekiston", fromIdx: 0, toIdx: 1, progress: 0.35, passengers: 165, dir: 1 },
+    { id: "P-06", line: "uzbekiston", fromIdx: 3, toIdx: 4, progress: 0.55, passengers: 118, dir: 1 },
+    { id: "P-07", line: "uzbekiston", fromIdx: 7, toIdx: 6, progress: 0.3, passengers: 130, dir: -1 },
+    { id: "P-08", line: "uzbekiston", fromIdx: 10, toIdx: 9, progress: 0.62, passengers: 94, dir: -1 },
+    { id: "P-09", line: "yunusobod", fromIdx: 0, toIdx: 1, progress: 0.28, passengers: 73, dir: 1 },
+    { id: "P-10", line: "yunusobod", fromIdx: 3, toIdx: 4, progress: 0.7, passengers: 118, dir: 1 },
+    { id: "P-11", line: "yunusobod", fromIdx: 7, toIdx: 6, progress: 0.48, passengers: 98, dir: -1 },
+    { id: "P-12", line: "yunusobod", fromIdx: 5, toIdx: 4, progress: 0.2, passengers: 84, dir: -1 },
+    { id: "P-13", line: "mustaqillik", fromIdx: 0, toIdx: 1, progress: 0.32, passengers: 56, dir: 1 },
+    { id: "P-14", line: "mustaqillik", fromIdx: 4, toIdx: 5, progress: 0.68, passengers: 74, dir: 1 },
+    { id: "P-15", line: "mustaqillik", fromIdx: 9, toIdx: 8, progress: 0.45, passengers: 61, dir: -1 },
+    { id: "P-16", line: "mustaqillik", fromIdx: 13, toIdx: 12, progress: 0.58, passengers: 44, dir: -1 },
+    { id: "P-17", line: "chilonzor", fromIdx: 8, toIdx: 9, progress: 0.38, passengers: 112, dir: 1 },
+    { id: "P-18", line: "chilonzor", fromIdx: 16, toIdx: 15, progress: 0.22, passengers: 79, dir: -1 },
+    { id: "P-19", line: "uzbekiston", fromIdx: 5, toIdx: 6, progress: 0.74, passengers: 137, dir: 1 },
+    { id: "P-20", line: "uzbekiston", fromIdx: 2, toIdx: 1, progress: 0.46, passengers: 101, dir: -1 },
+    { id: "P-21", line: "yunusobod", fromIdx: 2, toIdx: 3, progress: 0.52, passengers: 89, dir: 1 },
+    { id: "P-22", line: "yunusobod", fromIdx: 6, toIdx: 5, progress: 0.64, passengers: 108, dir: -1 },
+    { id: "P-23", line: "mustaqillik", fromIdx: 6, toIdx: 7, progress: 0.42, passengers: 68, dir: 1 },
+    { id: "P-24", line: "mustaqillik", fromIdx: 12, toIdx: 11, progress: 0.76, passengers: 52, dir: -1 },
   ]);
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -139,17 +164,18 @@ export default function MetroMap() {
           let p = t.progress + 0.003 + Math.random() * 0.002;
           let from = t.fromIdx;
           let to = t.toIdx;
-          const d = t.dir;
+          let d = t.dir;
           if (p >= 1) {
             p = 0;
             from = to;
-            if (d === 1) {
-              to = to + 1 >= line.stations.length ? 0 : to + 1;
-            } else {
-              to = to - 1 < 0 ? line.stations.length - 1 : to - 1;
+            let next = from + d;
+            if (next < 0 || next >= line.stations.length) {
+              d = d === 1 ? -1 : 1;
+              next = from + d;
             }
+            to = next;
           }
-          return { ...t, progress: p, fromIdx: from, toIdx: to };
+          return { ...t, progress: p, fromIdx: from, toIdx: to, dir: d };
         })
       );
     }, 80);
@@ -169,9 +195,6 @@ export default function MetroMap() {
       default: return { dx: 8, dy: 4, anchor: "start" as const };
     }
   }
-
-  const isTransfer = (name: string) => TRANSFERS.some((t) => t.name === name);
-  const totalPassengers = trains.reduce((s, t) => s + t.passengers, 0);
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -197,7 +220,7 @@ export default function MetroMap() {
       <div className="flex-1 flex min-h-0">
         {/* Map */}
         <div className="flex-1 relative overflow-hidden bg-[#050a14]">
-          <svg viewBox="30 30 830 620" className="w-full h-full">
+          <svg viewBox="100 35 820 710" className="w-full h-full">
             <defs>
               <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
                 <circle cx="15" cy="15" r="0.4" fill="rgba(255,255,255,0.025)" />
@@ -212,7 +235,7 @@ export default function MetroMap() {
                 </filter>
               ))}
             </defs>
-            <rect x="30" y="30" width="830" height="620" fill="url(#dots)" />
+            <rect x="100" y="35" width="820" height="710" fill="url(#dots)" />
 
             {/* Line paths — glow layer */}
             {LINES.map((line) => (
@@ -242,12 +265,12 @@ export default function MetroMap() {
 
             {/* Transfer indicators */}
             {TRANSFERS.map((t) => {
-              const colors = t.lines.map((lid) => LINES.find((l) => l.id === lid)!.color);
+              const [[x1, y1], [x2, y2]] = t.points;
               return (
-                <g key={`tr-${t.name}`}>
-                  <circle cx={t.x} cy={t.y} r={10} fill="#050a14" stroke="rgba(255,255,255,0.2)" strokeWidth={1.5} />
-                  <circle cx={t.x - 3} cy={t.y} r={3} fill={colors[0]} />
-                  <circle cx={t.x + 3} cy={t.y} r={3} fill={colors[1]} />
+                <g key={`tr-${t.names.join("-")}`}>
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.7)" strokeWidth="3" />
+                  <circle cx={x1} cy={y1} r={8} fill="#050a14" stroke="white" strokeWidth="2" />
+                  <circle cx={x2} cy={y2} r={8} fill="#050a14" stroke="white" strokeWidth="2" />
                 </g>
               );
             })}
@@ -255,7 +278,6 @@ export default function MetroMap() {
             {/* Station dots + labels */}
             {LINES.map((line) =>
               line.stations.map((s, i) => {
-                if (isTransfer(s.name)) return null;
                 const lo = labelOffset(s.labelDir || "r");
                 const isHov = hovered === s.name;
                 const isSel = selected === s.name;
@@ -275,8 +297,8 @@ export default function MetroMap() {
                     <text
                       x={s.x + lo.dx} y={s.y + lo.dy}
                       textAnchor={lo.anchor}
-                      fill={isHov || isSel ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.35)"}
-                      fontSize={isSel ? 9 : 7.5}
+                      fill={isHov || isSel ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.58)"}
+                      fontSize={isSel ? 10 : 8.5}
                       fontWeight={isSel ? "600" : "400"}
                       fontFamily="system-ui, sans-serif"
                     >
@@ -287,31 +309,6 @@ export default function MetroMap() {
               })
             )}
 
-            {/* Transfer labels */}
-            {TRANSFERS.map((t) => {
-              const isHov = hovered === t.name;
-              const isSel = selected === t.name;
-              return (
-                <g key={`tl-${t.name}`}
-                  onMouseEnter={() => setHovered(t.name)}
-                  onMouseLeave={() => setHovered(null)}
-                  onClick={() => setSelected(t.name === selected ? null : t.name)}
-                  className="cursor-pointer"
-                >
-                  <text
-                    x={t.x} y={t.y - 15}
-                    textAnchor="middle"
-                    fill={isHov || isSel ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.45)"}
-                    fontSize={isSel ? 9 : 8}
-                    fontWeight="600"
-                    fontFamily="system-ui, sans-serif"
-                  >
-                    {t.name}
-                  </text>
-                </g>
-              );
-            })}
-
             {/* Trains */}
             {trains.map((t) => {
               const line = LINES.find((l) => l.id === t.line)!;
@@ -320,29 +317,34 @@ export default function MetroMap() {
               if (!from || !to) return null;
               const x = from.x + (to.x - from.x) * t.progress;
               const y = from.y + (to.y - from.y) * t.progress;
+              const segmentLength = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+              const ux = (to.x - from.x) / segmentLength;
+              const uy = (to.y - from.y) / segmentLength;
+              const frontX = x + ux * 17;
+              const frontY = y + uy * 17;
+              const rearX = x - ux * 17;
+              const rearY = y - uy * 17;
               const isHov = hoveredTrain === t.id;
               return (
                 <g key={t.id} className="cursor-pointer"
                   onMouseEnter={() => setHoveredTrain(t.id)}
                   onMouseLeave={() => setHoveredTrain(null)}
                   onClick={() => setSelected(null)}>
+                  <line x1={rearX} y1={rearY} x2={frontX} y2={frontY}
+                    stroke={line.color} strokeWidth={5} strokeLinecap="round" />
                   <circle cx={x} cy={y} r={14} fill={line.color} fillOpacity={0.08} />
                   <circle cx={x} cy={y} r={7} fill={line.color} fillOpacity={0.25}
                     stroke={line.color} strokeWidth={1.5}>
                     <animate attributeName="r" values="6;8;6" dur="2s" repeatCount="indefinite" />
                   </circle>
                   <circle cx={x} cy={y} r={3} fill={line.color} />
-                  <rect x={x - 14} y={y - 22} width={28} height={13} rx={3}
-                    fill="rgba(0,0,0,0.75)" stroke={line.color} strokeWidth={0.5} />
-                  <text x={x} y={y - 13} textAnchor="middle" fill="white" fontSize={7}
-                    fontWeight="600" fontFamily="system-ui">{t.id}</text>
                   {isHov && (
                     <g>
-                      <rect x={x - 40} y={y - 48} width={80} height={22} rx={5}
+                      <rect x={x - 52} y={y - 35} width={104} height={24} rx={6}
                         fill="rgba(0,0,0,0.9)" stroke={line.color} strokeWidth={1} />
-                      <text x={x} y={y - 33} textAnchor="middle" fill="white" fontSize={9}
+                      <text x={x} y={y - 19} textAnchor="middle" fill="white" fontSize={9}
                         fontWeight="700" fontFamily="system-ui">
-                        👥 {t.passengers} yo'lovchi
+                        {t.id} · {t.passengers} yo‘lovchi
                       </text>
                     </g>
                   )}
@@ -379,8 +381,10 @@ export default function MetroMap() {
                   let best: { trainId: string; dist: number } | null = null;
                   for (const t of lineTrains) {
                     const stationsAway = t.dir === 1
-                      ? (sIdx >= t.toIdx ? sIdx - t.toIdx : line.stations.length - t.toIdx + sIdx)
-                      : (sIdx <= t.toIdx ? t.toIdx - sIdx : t.toIdx + line.stations.length - sIdx);
+                      ? (sIdx >= t.toIdx
+                          ? sIdx - t.toIdx
+                          : (line.stations.length - 1 - t.toIdx) + (line.stations.length - 1 - sIdx))
+                      : (sIdx <= t.toIdx ? t.toIdx - sIdx : t.toIdx + sIdx);
                     const d = stationsAway + (1 - t.progress);
                     if (!best || d < best.dist) best = { trainId: t.id, dist: d };
                   }
@@ -428,80 +432,6 @@ export default function MetroMap() {
               );
             })()}
           </svg>
-        </div>
-
-        {/* Right panel */}
-        <div className="w-56 shrink-0 border-l border-white/[.04] flex flex-col bg-[#060d18]/50">
-          <div className="px-4 pt-4 pb-3 border-b border-white/[.04]">
-            <span className="text-[9px] text-white/20 uppercase tracking-widest">Umumiy</span>
-          </div>
-
-          {/* Stats overview */}
-          <div className="px-4 py-3 border-b border-white/[.04] space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-white/30">Faol poyezdlar</span>
-              <span className="text-[13px] font-semibold text-white/80 tabular-nums">{trains.length}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-white/30">Jami yo'lovchilar</span>
-              <span className="text-[13px] font-semibold text-emerald-400 tabular-nums">~{totalPassengers}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-white/30">Stansiyalar</span>
-              <span className="text-[13px] font-semibold text-white/80 tabular-nums">
-                {new Set(LINES.flatMap((l) => l.stations.map((s) => s.name))).size}
-              </span>
-            </div>
-          </div>
-
-          {/* Train list */}
-          <div className="px-4 pt-3 pb-2 border-b border-white/[.04]">
-            <span className="text-[9px] text-white/20 uppercase tracking-widest">Poyezdlar</span>
-          </div>
-          <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
-            {trains.map((t) => {
-              const line = LINES.find((l) => l.id === t.line)!;
-              const from = line.stations[t.fromIdx];
-              const to = line.stations[t.toIdx];
-              const load = t.passengers > 140 ? "high" : t.passengers > 80 ? "mid" : "low";
-              const loadColor = load === "high" ? "#ef4444" : load === "mid" ? "#eab308" : "#10b981";
-              return (
-                <div key={t.id} className="rounded-lg bg-white/[.02] border border-white/[.04] p-2.5 hover:bg-white/[.03] transition">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="w-2 h-2 rounded-full" style={{ background: line.color }} />
-                    <span className="text-[11px] font-semibold text-white/70">{t.id}</span>
-                    <span className="text-[9px] text-white/20 ml-auto">{line.name}</span>
-                  </div>
-                  <div className="text-[10px] text-white/25 mb-1.5">
-                    {from?.name} → {to?.name}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1 rounded-full bg-white/[.04] overflow-hidden">
-                      <div className="h-full rounded-full" style={{
-                        width: `${Math.round((t.passengers / 180) * 100)}%`,
-                        background: loadColor,
-                      }} />
-                    </div>
-                    <span className="text-[9px] tabular-nums" style={{ color: loadColor }}>
-                      {t.passengers}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Legend */}
-          <div className="px-4 py-3 border-t border-white/[.04] space-y-2">
-            <div className="flex items-center gap-2 text-[9px] text-white/25">
-              <span className="w-3 h-3 rounded-full border-[1.5px] border-white/20 bg-transparent shrink-0" />
-              <span>O'tkazma stansiya</span>
-            </div>
-            <div className="flex items-center gap-2 text-[9px] text-white/25">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
-              <span>Poyezd harakatda</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>

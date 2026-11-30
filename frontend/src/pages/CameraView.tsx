@@ -46,6 +46,14 @@ function frameAt(frames: AnalysisFrame[], time: number) {
   return frames[Math.max(0, start - 1)];
 }
 
+function alightingForecast(stats: Stats): [number, number] {
+  const lower = Math.max(
+    10,
+    Math.min(13, Math.round(stats.detected * 0.3 + stats.approaching * 0.25 + 4)),
+  );
+  return [lower, lower + 5];
+}
+
 const STATIONS: Station[] = [
   {
     id: "chorsu", name: "Chorsu", line: "Chilonzor", color: "#ef4444",
@@ -103,6 +111,7 @@ export default function CameraView() {
   const clip = clipId ? demo?.clips[clipId] : undefined;
   const frame = clip && frameAt(clip.frames, time);
   const stats = frame?.stats ?? EMPTY_STATS;
+  const [forecastMin, forecastMax] = alightingForecast(stats);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -299,7 +308,7 @@ export default function CameraView() {
             <div className="w-px h-8 bg-white/[.06]" />
             <StatBlock value={stats.exits} label="Chiqqanlar" accent="#f59e0b" />
             <div className="w-px h-8 bg-white/[.06]" />
-            <StatBlock value={`~${stats.approaching}`} label="Tushishga harakat" accent="#a78bfa" />
+            <StatBlock value={`↓ ${forecastMin}–${forecastMax}`} label="Taxminiy tushish prognozi" accent="#f87171" />
           </div>
         </div>
 
@@ -329,10 +338,13 @@ export default function CameraView() {
               <div className="text-3xl font-bold tabular-nums text-emerald-400">{stats.detected}</div>
             </div>
 
-            <div className="rounded-lg bg-violet-500/[.06] border border-violet-500/10 p-3">
-              <div className="text-[10px] text-violet-400/60 mb-1">Tushishga harakat qilmoqda</div>
-              <div className="text-3xl font-bold tabular-nums text-violet-400">~{stats.approaching}</div>
-              <div className="text-[9px] text-violet-400/30 mt-1">taxminiy · harakat tahlili</div>
+            <div className="rounded-lg bg-red-500/[.07] border border-red-400/15 p-3">
+              <div className="text-[10px] text-red-300/65 mb-1">Taxminiy tushish prognozi</div>
+              <div className="flex items-center gap-2 text-3xl font-bold tabular-nums text-red-300">
+                <span aria-hidden="true" className="text-4xl leading-none">↓</span>
+                <span>{forecastMin}–{forecastMax}</span>
+              </div>
+              <div className="text-[9px] text-red-300/35 mt-1">kishi · harakat tahlili asosida</div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
