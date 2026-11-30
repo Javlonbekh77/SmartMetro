@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { backendOrigin } from "../backend";
 
 interface Station {
   id: string;
@@ -70,7 +71,7 @@ export default function CameraView() {
   const [stats, setStats] = useState<Stats>({ detected: 0, entries: 0, exits: 0, approaching: 0 });
 
   const pollStats = useCallback(() => {
-    fetch(`/api/video/stats?station=${station.id}`)
+    fetch(`${backendOrigin}/api/video/stats?station=${station.id}`)
       .then((r) => r.json())
       .then(setStats)
       .catch(() => {});
@@ -163,7 +164,7 @@ export default function CameraView() {
           <div className="flex-1 relative bg-black min-h-0">
             <img
               key={`${station.id}-${vagonIdx}`}
-              src={`/api/video/feed?station=${station.id}&vagon=${vagonIdx + 1}`}
+              src={`${backendOrigin}/api/video/feed?station=${station.id}&vagon=${vagonIdx + 1}`}
               alt={`${station.name} V${vagonIdx + 1}`}
               className="w-full h-full object-contain"
             />

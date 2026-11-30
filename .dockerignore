@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**
+!shared/
+!shared/**
+!test_videos/
+!test_videos/**
+!yolo11n.pt
+**/__pycache__
+**/.DS_Store
