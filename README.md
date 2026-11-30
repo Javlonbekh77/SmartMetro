@@ -39,6 +39,15 @@ Hackathon MVP — Toshkent Metro uchun sun'iy intellektga asoslangan stansiya mo
 
 ## 🚀 O'rnatish va ishga tushirish
 
+### Frontend va backendni bitta servisga deploy qilish
+
+Render'da **New → Web Service** orqali `main` branchini tanlang. **Language**
+maydonida `Docker`ni tanlang, **Root Directory** maydonini bo‘sh qoldiring,
+**Dockerfile Path** uchun `./Dockerfile` va **Health Check Path** uchun `/health`
+kiriting. Docker React interfeysi, FastAPI, YOLO modeli va demo videolarni
+bitta servisga joylaydi. Saytni Render bergan URL orqali oching. Kamera sahifasi
+shu manzildagi `/camera` yo‘lida ishlaydi. Environment Variables talab qilinmaydi.
+
 ### 1. Backend o'rnatish
 ```bash
 cd ~/Desktop/hackthon_1

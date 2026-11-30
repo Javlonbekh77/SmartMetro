@@ -1,6 +1,10 @@
 """SMART METRO AI — FastAPI entry point."""
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(
     title="SMART METRO AI",
@@ -33,3 +37,14 @@ app.include_router(cameras_router)
 app.include_router(simulation_router)
 app.include_router(ws_router)
 app.include_router(video_router)
+
+
+frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+frontend_index = frontend_dist / "index.html"
+if frontend_index.is_file():
+    @app.get("/camera", include_in_schema=False)
+    @app.get("/map", include_in_schema=False)
+    def frontend_page():
+        return FileResponse(frontend_index)
+
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
