@@ -132,6 +132,31 @@ def _draw_overlays(frame: np.ndarray, tracked: list, tracker: MultiObjectTracker
 _stream_stats: dict[str, dict] = {}
 
 
+def analyze_frame(frame, detector, tracker, counter, line_y):
+    detections, _ = detector.detect(frame)
+    tracked = tracker.update(detections)
+    active_tracks = {tid: tracker.tracks[tid] for _, tid in tracked}
+    counter.update([(t, 0) for t in active_tracks.values()])
+
+    approaching = 0
+    for _, tid in tracked:
+        info = tracker.get_track(tid)
+        if info and len(info.positions) >= 3:
+            recent = list(info.positions)[-3:]
+            dy = recent[-1][1] - recent[0][1]
+            if dy > 2 and recent[-1][1] > line_y * 0.7:
+                approaching += 1
+
+    stats = {
+        "detected": tracker.get_active_count(),
+        "entries": counter.total_in,
+        "exits": counter.total_out,
+        "approaching": approaching,
+    }
+
+    return tracked, stats
+
+
 def _generate_frames(station: str, vagon: int = 1):
     video_path = _resolve_video(station, vagon)
     detector = _get_detector()
@@ -144,7 +169,6 @@ def _generate_frames(station: str, vagon: int = 1):
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     line_y = int(h * 0.65)
     counter = LineCounter(LineDef(0, line_y, w, line_y))
-    approaching = 0
 
     while True:
         ok, frame = cap.read()
@@ -152,31 +176,13 @@ def _generate_frames(station: str, vagon: int = 1):
             cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
             tracker.reset()
             counter.reset()
-            approaching = 0
             ok, frame = cap.read()
             if not ok:
                 break
 
-        detections, _ = detector.detect(frame)
-        tracked = tracker.update(detections)
-        active_tracks = {tid: tracker.tracks[tid] for _, tid in tracked}
-        counter.update([(t, 0) for t in active_tracks.values()])
-
-        approaching = 0
-        for _, tid in tracked:
-            info = tracker.get_track(tid)
-            if info and len(info.positions) >= 3:
-                recent = list(info.positions)[-3:]
-                dy = recent[-1][1] - recent[0][1]
-                if dy > 2 and recent[-1][1] > line_y * 0.7:
-                    approaching += 1
-
-        _stream_stats[station] = {
-            "detected": tracker.get_active_count(),
-            "entries": counter.total_in,
-            "exits": counter.total_out,
-            "approaching": approaching,
-        }
+        tracked, stats = analyze_frame(frame, detector, tracker, counter, line_y)
+        _stream_stats[station] = stats
+        approaching = stats["approaching"]
 
         overlay = _draw_overlays(frame, tracked, tracker,
                                  counter.total_in, counter.total_out,

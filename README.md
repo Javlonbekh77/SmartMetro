@@ -39,14 +39,25 @@ Hackathon MVP — Toshkent Metro uchun sun'iy intellektga asoslangan stansiya mo
 
 ## 🚀 O'rnatish va ishga tushirish
 
+### Statik kamera demosini Vercel'ga deploy qilish
+
+**Root Directory** uchun `frontend`, **Framework Preset** uchun `Vite`,
+**Build Command** uchun `npm run build` va **Output Directory** uchun `dist`
+tanlang. `/camera` demo videolarni va oldindan hisoblangan YOLO natijalarini
+`frontend/public/camera-demo` papkasidan yuklaydi. Environment Variables talab qilinmaydi.
+
+Demo videolari o‘zgarsa, Python muhiti o‘rnatilgan holda loyiha ildizidan
+`PYTHONPATH=backend:shared .venv/bin/python scripts/build_camera_demo.py` buyrug‘ini
+ishga tushiring va yangilangan demo fayllarini commit qiling.
+
 ### Frontend va backendni bitta servisga deploy qilish
 
 Render'da **New → Web Service** orqali `main` branchini tanlang. **Language**
 maydonida `Docker`ni tanlang, **Root Directory** maydonini bo‘sh qoldiring,
 **Dockerfile Path** uchun `./Dockerfile` va **Health Check Path** uchun `/health`
 kiriting. Docker React interfeysi, FastAPI, YOLO modeli va demo videolarni
-bitta servisga joylaydi. Saytni Render bergan URL orqali oching. Kamera sahifasi
-shu manzildagi `/camera` yo‘lida ishlaydi. Environment Variables talab qilinmaydi.
+bitta servisga joylaydi. Saytni Render bergan URL orqali oching. `/camera` statik
+demoni ko‘rsatadi. FastAPI video oqimi `/api/video/feed` orqali mavjud.
 
 ### 1. Backend o'rnatish
 ```bash

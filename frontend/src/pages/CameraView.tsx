@@ -1,5 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
-import { backendOrigin } from "../backend";
+import { useState, useEffect, useRef } from "react";
 
 interface Station {
   id: string;
@@ -19,6 +18,31 @@ interface Stats {
   entries: number;
   exits: number;
   approaching: number;
+}
+
+interface AnalysisFrame {
+  time: number;
+  stats: Stats;
+  boxes: [number, number, number, number, number, number][];
+}
+
+interface CameraDemo {
+  stations: Record<string, string[]>;
+  clips: Record<string, { width: number; height: number; frames: AnalysisFrame[] }>;
+}
+
+const EMPTY_STATS: Stats = { detected: 0, entries: 0, exits: 0, approaching: 0 };
+const TRACK_COLORS = ["#80ff00", "#00b4ff", "#80b400", "#00c8ff", "#00ffff", "#ffc800", "#ffff00", "#ffc880", "#64c8ff", "#ffc864"];
+
+function frameAt(frames: AnalysisFrame[], time: number) {
+  let start = 0;
+  let end = frames.length;
+  while (start < end) {
+    const middle = Math.floor((start + end) / 2);
+    if (frames[middle].time <= time + 0.001) start = middle + 1;
+    else end = middle;
+  }
+  return frames[Math.max(0, start - 1)];
 }
 
 const STATIONS: Station[] = [
@@ -68,24 +92,46 @@ function StatBlock({ value, label, accent }: { value: number | string; label: st
 export default function CameraView() {
   const [station, setStation] = useState(STATIONS[0]);
   const [vagonIdx, setVagonIdx] = useState(0);
-  const [stats, setStats] = useState<Stats>({ detected: 0, entries: 0, exits: 0, approaching: 0 });
-
-  const pollStats = useCallback(() => {
-    fetch(`${backendOrigin}/api/video/stats?station=${station.id}`)
-      .then((r) => r.json())
-      .then(setStats)
-      .catch(() => {});
-  }, [station.id]);
+  const [demo, setDemo] = useState<CameraDemo>();
+  const [time, setTime] = useState(0);
+  const [loadError, setLoadError] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const clipId = demo?.stations[station.id]?.[vagonIdx];
+  const clip = clipId ? demo?.clips[clipId] : undefined;
+  const frame = clip && frameAt(clip.frames, time);
+  const stats = frame?.stats ?? EMPTY_STATS;
 
   useEffect(() => {
-    pollStats();
-    const iv = setInterval(pollStats, 1500);
-    return () => clearInterval(iv);
-  }, [pollStats]);
+    const controller = new AbortController();
+    fetch("/camera-demo/analysis.json", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Camera demo unavailable");
+        return response.json();
+      })
+      .then(setDemo)
+      .catch(() => { if (!controller.signal.aborted) setLoadError(true); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video?.requestVideoFrameCallback) return;
+    let callbackId: number;
+    const updateFrame: VideoFrameRequestCallback = (_, metadata) => {
+      setTime(metadata.mediaTime);
+      callbackId = video.requestVideoFrameCallback(updateFrame);
+    };
+    callbackId = video.requestVideoFrameCallback(updateFrame);
+    return () => video.cancelVideoFrameCallback(callbackId);
+  }, [clipId, station.id, vagonIdx]);
 
   const selectStation = (s: Station) => {
+    if (s.id === station.id && vagonIdx === 0) return;
     setStation(s);
     setVagonIdx(0);
+    setTime(0);
+    setVideoError(false);
   };
 
   return (
@@ -95,8 +141,7 @@ export default function CameraView() {
         <div className="flex items-center gap-3">
           <h1 className="text-[15px] font-semibold text-white/90 tracking-tight">AI Kamera</h1>
           <div className="flex items-center gap-1.5 bg-red-500/8 px-2 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-red-400 text-[10px] font-semibold">LIVE</span>
+            <span className="text-red-400 text-[10px] font-semibold">DEMO</span>
           </div>
         </div>
         <span className="text-[10px] text-white/15 tracking-wide">YOLO v11 · HEAD DETECT · SMART METRO AI</span>
@@ -132,7 +177,12 @@ export default function CameraView() {
                       {s.vagons.map((v, vi) => (
                         <button
                           key={v.id}
-                          onClick={() => setVagonIdx(vi)}
+                          onClick={() => {
+                            if (vi === vagonIdx) return;
+                            setVagonIdx(vi);
+                            setTime(0);
+                            setVideoError(false);
+                          }}
                           className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] transition-all ${
                             vi === vagonIdx
                               ? "text-white/80 bg-white/[.04]"
@@ -162,12 +212,41 @@ export default function CameraView() {
         <div className="flex-1 flex flex-col min-w-0">
           {/* Video feed */}
           <div className="flex-1 relative bg-black min-h-0">
-            <img
-              key={`${station.id}-${vagonIdx}`}
-              src={`${backendOrigin}/api/video/feed?station=${station.id}&vagon=${vagonIdx + 1}`}
-              alt={`${station.name} V${vagonIdx + 1}`}
-              className="w-full h-full object-contain"
-            />
+            {clip && clipId && (
+              <>
+                <video
+                  key={`${station.id}-${vagonIdx}`}
+                  ref={videoRef}
+                  src={`/camera-demo/${clipId}.mp4`}
+                  aria-label={`${station.name} Vagon ${vagonIdx + 1}`}
+                  className="h-full w-full object-contain"
+                  autoPlay muted loop playsInline controls
+                  onError={() => setVideoError(true)}
+                  onTimeUpdate={({ currentTarget }) => {
+                    if (!currentTarget.requestVideoFrameCallback) setTime(currentTarget.currentTime);
+                  }}
+                />
+                {frame && !videoError && (
+                  <svg aria-hidden="true" viewBox={`0 0 ${clip.width} ${clip.height}`} className="pointer-events-none absolute inset-0 h-full w-full">
+                    <path d={`M0 ${Math.floor(clip.height * 0.65)}H${clip.width}`} stroke="#22c55e" strokeWidth="2" />
+                    {frame.boxes.map(([x1, y1, x2, y2, id, confidence]) => {
+                      const color = TRACK_COLORS[id % TRACK_COLORS.length];
+                      return (
+                        <g key={id} fill={color}>
+                          <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} stroke={color} strokeWidth="2" fill="none" />
+                          <text x={x1} y={Math.max(16, y1 - 4)} fontSize="16" paintOrder="stroke" stroke="#000" strokeWidth="3">#{id} · {confidence}%</text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                )}
+              </>
+            )}
+            {(!clip || videoError) && (
+              <div role="status" className="absolute inset-0 grid place-items-center text-sm text-white/70">
+                {loadError || videoError ? "Video yuklanmadi" : "Video yuklanmoqda…"}
+              </div>
+            )}
 
             {/* Top-left badge */}
             <div className="absolute top-3 left-3 flex items-center gap-1.5">
@@ -179,14 +258,6 @@ export default function CameraView() {
               </div>
             </div>
 
-            {/* Bottom badges */}
-            <div className="absolute bottom-3 left-3 flex gap-1.5 text-[9px]">
-              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">HEAD DETECT</span>
-              <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/20">APPROACH TRACK</span>
-            </div>
-            <div className="absolute bottom-3 right-3 text-[9px] text-white/20">
-              1280×720 · 12fps
-            </div>
           </div>
 
           {/* Stats bar */}
