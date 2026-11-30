@@ -48,7 +48,9 @@ tanlang. `/camera` demo videolarni va oldindan hisoblangan YOLO natijalarini
 
 Demo videolari o‘zgarsa, Python muhiti o‘rnatilgan holda loyiha ildizidan
 `PYTHONPATH=backend:shared .venv/bin/python scripts/build_camera_demo.py` buyrug‘ini
-ishga tushiring va yangilangan demo fayllarini commit qiling.
+ishga tushiring. Keyin `.venv/bin/python scripts/optimize_camera_videos.py` buyrug‘i
+bilan videolarni siqing, MP4 fast-start tartibiga o‘tkazing va poster kadrlarini
+yarating. Yangilangan demo fayllarini commit qiling.
 
 ### Frontend va backendni bitta servisga deploy qilish
 

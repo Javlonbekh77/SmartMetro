@@ -235,9 +235,10 @@ export default function CameraView() {
                   key={`${station.id}-${vagonIdx}`}
                   ref={videoRef}
                   src={`/camera-demo/${clipId}.mp4`}
+                  poster={`/camera-demo/${clipId}.webp`}
                   aria-label={`${station.name} Vagon ${vagonIdx + 1}`}
                   className="h-full w-full object-contain"
-                  autoPlay muted loop playsInline
+                  autoPlay muted loop playsInline preload="auto"
                   disablePictureInPicture
                   controlsList="nodownload noplaybackrate nofullscreen"
                   onLoadedMetadata={({ currentTarget }) => startLivePlayback(currentTarget)}
