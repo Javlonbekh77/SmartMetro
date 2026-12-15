@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
 import Monitoring from "./pages/Monitoring";
+import Display from "./pages/Display";
 import CameraView from "./pages/CameraView";
 import MetroMap from "./pages/MetroMap";
 import "./index.css";
@@ -58,16 +59,23 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex h-screen bg-[#0a1120] text-white/90 overflow-hidden font-['Inter',system-ui,sans-serif]">
-        <Sidebar collapsed={collapsed} toggle={() => setCollapsed((c) => !c)} />
-        <main className="flex-1 overflow-auto">
-          <Routes>
-            <Route path="/" element={<Monitoring />} />
-            <Route path="/camera" element={<CameraView />} />
-            <Route path="/map" element={<MetroMap />} />
-          </Routes>
-        </main>
-      </div>
+      <Routes>
+        <Route path="/display" element={<Display />} />
+        <Route
+          element={
+            <div className="flex h-screen bg-[#0a1120] text-white/90 overflow-hidden font-['Inter',system-ui,sans-serif]">
+              <Sidebar collapsed={collapsed} toggle={() => setCollapsed((c) => !c)} />
+              <main className="flex-1 overflow-auto">
+                <Outlet />
+              </main>
+            </div>
+          }
+        >
+          <Route path="/" element={<Monitoring />} />
+          <Route path="/camera" element={<CameraView />} />
+          <Route path="/map" element={<MetroMap />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

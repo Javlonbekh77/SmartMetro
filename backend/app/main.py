@@ -44,6 +44,7 @@ frontend_index = frontend_dist / "index.html"
 if frontend_index.is_file():
     @app.get("/camera", include_in_schema=False)
     @app.get("/map", include_in_schema=False)
+    @app.get("/display", include_in_schema=False)
     def frontend_page():
         return FileResponse(frontend_index)
 
