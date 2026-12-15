@@ -120,18 +120,27 @@ interface CamSource {
   mirror: boolean;
 }
 
+// Real in-carriage CCTV clips shown first in vagon 1.
+const FEATURED = ["vagon_passengers", "vagon_cctv"];
+
 function vagonCameras(demo: CameraDemo, stationId: string, vagonIdx: number): CamSource[] {
   // metro_crowd is an escalator shot, so it can't pass as an in-carriage camera.
-  const all = Object.keys(demo.clips).filter((c) => c !== "metro_crowd");
+  const all = Object.keys(demo.clips).filter((c) => c !== "metro_crowd" && !FEATURED.includes(c));
+  const featured = vagonIdx === 0 ? FEATURED.filter((c) => c in demo.clips) : [];
   const assigned = demo.stations[stationId]?.[vagonIdx];
   const base = assigned && all.includes(assigned) ? assigned : all[(vagonIdx + 1) % all.length];
-  const others = all.filter((c) => c !== base);
+  const lead = featured.length ? featured : [base];
+  const others = all.filter((c) => !lead.includes(c));
   const shift = vagonIdx + STATIONS.findIndex((s) => s.id === stationId);
-  return [0, 1, 2, 3].map((k) => ({
-    clipId: k === 0 ? base : others[(shift + k - 1) % others.length],
-    offset: k * 7.3 + vagonIdx * 3.1,
-    mirror: k % 2 === 1,
-  }));
+  return [0, 1, 2, 3].map((k) =>
+    k < lead.length
+      ? { clipId: lead[k], offset: 0, mirror: false }
+      : {
+          clipId: others[(shift + k - lead.length) % others.length],
+          offset: k * 7.3 + vagonIdx * 3.1,
+          mirror: k % 2 === 1,
+        },
+  );
 }
 
 function CameraFeed({
