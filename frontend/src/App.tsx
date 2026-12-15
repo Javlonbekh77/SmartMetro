@@ -15,15 +15,17 @@ const NAV = [
 function Sidebar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void }) {
   return (
     <nav
-      className={`${collapsed ? "w-16" : "w-56"} bg-[#060d18] flex flex-col shrink-0 transition-all duration-300 border-r border-white/[.04]`}
+      className={`${collapsed ? "w-16" : "w-56"} flex flex-col shrink-0 transition-all duration-300`}
+      style={{ background: "#FFFDF5", borderRight: "1px solid #E5DFC8" }}
     >
       <button
         onClick={toggle}
-        className="h-14 flex items-center justify-center gap-2.5 border-b border-white/[.04] hover:bg-white/[.02] transition"
+        className="h-14 flex items-center justify-center gap-2.5 transition hover:bg-black/[.03]"
+        style={{ borderBottom: "1px solid #E5DFC8" }}
       >
-        <span className="text-lg text-teal-400">🚇</span>
+        <span className="text-lg">🚇</span>
         {!collapsed && (
-          <span className="text-[13px] font-semibold tracking-tight text-white/90">
+          <span className="text-[13px] font-bold tracking-tight" style={{ color: "#2C2C2A" }}>
             Smart Metro
           </span>
         )}
@@ -40,8 +42,8 @@ function Sidebar({ collapsed, toggle }: { collapsed: boolean; toggle: () => void
                 collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2.5"
               } ${
                 isActive
-                  ? "bg-teal-500/[.12] text-teal-400"
-                  : "text-white/40 hover:text-white/70 hover:bg-white/[.03]"
+                  ? "bg-[#F5C518] text-[#412402] font-semibold"
+                  : "text-[#5F5E5A] hover:text-[#2C2C2A] hover:bg-black/[.04]"
               }`
             }
           >
@@ -63,7 +65,7 @@ export default function App() {
         <Route path="/display" element={<Display />} />
         <Route
           element={
-            <div className="flex h-screen bg-[#0a1120] text-white/90 overflow-hidden font-['Inter',system-ui,sans-serif]">
+            <div className="flex h-screen bg-[#F7F4EA] text-[#2C2C2A] overflow-hidden font-['Inter',system-ui,sans-serif]">
               <Sidebar collapsed={collapsed} toggle={() => setCollapsed((c) => !c)} />
               <main className="flex-1 overflow-auto">
                 <Outlet />

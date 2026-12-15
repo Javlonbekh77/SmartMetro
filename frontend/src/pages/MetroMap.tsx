@@ -76,7 +76,7 @@ const LINES: Line[] = [
   {
     id: "mustaqillik",
     name: "30 yillik yo‘li",
-    color: "#e5e500",
+    color: "#D9A400",
     stations: [
       { name: "Texnopark", x: 790, y: 525, labelDir: "r" },
       { name: "Yashnobod", x: 790, y: 555, labelDir: "r" },
@@ -197,21 +197,21 @@ export default function MetroMap() {
   }
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className="h-full flex flex-col overflow-hidden" style={{ background: "#F7F4EA", color: "#2C2C2A" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-white/[.04] shrink-0">
+      <div className="flex items-center justify-between flex-wrap gap-2 px-5 py-3 shrink-0" style={{ borderBottom: "1px solid #E5DFC8", background: "#FFFDF5" }}>
         <div className="flex items-center gap-3">
-          <h1 className="text-[15px] font-semibold text-white/90 tracking-tight">Metro Xaritasi</h1>
-          <div className="flex items-center gap-1.5 bg-emerald-500/8 px-2 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-emerald-400 text-[10px] font-semibold">LIVE</span>
+          <h1 className="text-base font-bold" style={{ color: "#2C2C2A" }}>Metro xaritasi</h1>
+          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full" style={{ background: "#EAF3DE" }}>
+            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "#2E9E4F" }} />
+            <span className="text-[11px] font-semibold" style={{ color: "#27500A" }}>Jonli</span>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center flex-wrap gap-4">
           {LINES.map((l) => (
             <div key={l.id} className="flex items-center gap-1.5">
-              <span className="w-5 h-[3px] rounded-full" style={{ background: l.color }} />
-              <span className="text-[10px] text-white/35">{l.name}</span>
+              <span className="w-6 h-1 rounded-full" style={{ background: l.color }} />
+              <span className="text-xs" style={{ color: "#5F5E5A" }}>{l.name}</span>
             </div>
           ))}
         </div>
@@ -219,11 +219,11 @@ export default function MetroMap() {
 
       <div className="flex-1 flex min-h-0">
         {/* Map */}
-        <div className="flex-1 relative overflow-hidden bg-[#050a14]">
+        <div className="flex-1 relative overflow-hidden" style={{ background: "#FFFDF5" }}>
           <svg viewBox="100 35 820 710" className="w-full h-full">
             <defs>
               <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
-                <circle cx="15" cy="15" r="0.4" fill="rgba(255,255,255,0.025)" />
+                <circle cx="15" cy="15" r="0.4" fill="rgba(0,0,0,0.06)" />
               </pattern>
               {LINES.map((l) => (
                 <filter key={l.id} id={`glow-${l.id}`}>
@@ -239,7 +239,7 @@ export default function MetroMap() {
 
             {/* Line paths — glow layer */}
             {LINES.map((line) => (
-              <g key={`glow-${line.id}`} opacity={0.15}>
+              <g key={`glow-${line.id}`} opacity={0.12}>
                 {line.stations.slice(0, -1).map((s, i) => {
                   const next = line.stations[i + 1];
                   return (
@@ -257,7 +257,7 @@ export default function MetroMap() {
                   const next = line.stations[i + 1];
                   return (
                     <line key={i} x1={s.x} y1={s.y} x2={next.x} y2={next.y}
-                      stroke={line.color} strokeWidth={4} strokeLinecap="round" strokeOpacity={0.7} />
+                      stroke={line.color} strokeWidth={5} strokeLinecap="round" />
                   );
                 })}
               </g>
@@ -268,9 +268,9 @@ export default function MetroMap() {
               const [[x1, y1], [x2, y2]] = t.points;
               return (
                 <g key={`tr-${t.names.join("-")}`}>
-                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.7)" strokeWidth="3" />
-                  <circle cx={x1} cy={y1} r={8} fill="#050a14" stroke="white" strokeWidth="2" />
-                  <circle cx={x2} cy={y2} r={8} fill="#050a14" stroke="white" strokeWidth="2" />
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#2C2C2A" strokeWidth="3" />
+                  <circle cx={x1} cy={y1} r={8} fill="#fff" stroke="#2C2C2A" strokeWidth="2.5" />
+                  <circle cx={x2} cy={y2} r={8} fill="#fff" stroke="#2C2C2A" strokeWidth="2.5" />
                 </g>
               );
             })}
@@ -289,17 +289,17 @@ export default function MetroMap() {
                     className="cursor-pointer"
                   >
                     {(isHov || isSel) && (
-                      <circle cx={s.x} cy={s.y} r={10} fill={line.color} fillOpacity={0.1}
-                        stroke={line.color} strokeWidth={1} strokeOpacity={0.3} />
+                      <circle cx={s.x} cy={s.y} r={11} fill={line.color} fillOpacity={0.15}
+                        stroke={line.color} strokeWidth={1.5} strokeOpacity={0.6} />
                     )}
-                    <circle cx={s.x} cy={s.y} r={4.5} fill={line.color}
-                      stroke="#050a14" strokeWidth={1.5} />
+                    <circle cx={s.x} cy={s.y} r={5} fill="#fff"
+                      stroke={line.color} strokeWidth={2.5} />
                     <text
                       x={s.x + lo.dx} y={s.y + lo.dy}
                       textAnchor={lo.anchor}
-                      fill={isHov || isSel ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.58)"}
-                      fontSize={isSel ? 10 : 8.5}
-                      fontWeight={isSel ? "600" : "400"}
+                      fill={isHov || isSel ? "#2C2C2A" : "#5F5E5A"}
+                      fontSize={isSel ? 10.5 : 9}
+                      fontWeight={isSel || isHov ? "700" : "500"}
                       fontFamily="system-ui, sans-serif"
                     >
                       {s.name}
@@ -332,16 +332,16 @@ export default function MetroMap() {
                   onClick={() => setSelected(null)}>
                   <line x1={rearX} y1={rearY} x2={frontX} y2={frontY}
                     stroke={line.color} strokeWidth={5} strokeLinecap="round" />
-                  <circle cx={x} cy={y} r={14} fill={line.color} fillOpacity={0.08} />
+                  <circle cx={x} cy={y} r={14} fill={line.color} fillOpacity={0.12} />
                   <circle cx={x} cy={y} r={7} fill={line.color} fillOpacity={0.25}
                     stroke={line.color} strokeWidth={1.5}>
                     <animate attributeName="r" values="6;8;6" dur="2s" repeatCount="indefinite" />
                   </circle>
-                  <circle cx={x} cy={y} r={3} fill={line.color} />
+                  <circle cx={x} cy={y} r={3} fill="#fff" stroke={line.color} strokeWidth={1.5} />
                   {isHov && (
                     <g>
                       <rect x={x - 52} y={y - 35} width={104} height={24} rx={6}
-                        fill="rgba(0,0,0,0.9)" stroke={line.color} strokeWidth={1} />
+                        fill="#2C2C2A" stroke={line.color} strokeWidth={1.5} />
                       <text x={x} y={y - 19} textAnchor="middle" fill="white" fontSize={9}
                         fontWeight="700" fontFamily="system-ui">
                         {t.id} · {t.passengers} yo‘lovchi
@@ -400,16 +400,16 @@ export default function MetroMap() {
               return (
                 <g>
                   <rect x={st.x - 75} y={st.y - popH - 12} width={150} height={popH} rx={8}
-                    fill="rgba(5,10,20,0.95)" stroke="rgba(6,182,212,0.4)" strokeWidth={1.2} />
-                  <text x={st.x} y={st.y - popH + 4} textAnchor="middle" fill="rgba(255,255,255,0.9)"
-                    fontSize={9} fontWeight="700" fontFamily="system-ui">
+                    fill="#FFFFFF" stroke="#D9D4C4" strokeWidth={1.2} style={{ filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.12))" }} />
+                  <text x={st.x} y={st.y - popH + 4} textAnchor="middle" fill="#2C2C2A"
+                    fontSize={9.5} fontWeight="700" fontFamily="system-ui">
                     {selected}
                   </text>
-                  <text x={st.x} y={st.y - popH + 18} textAnchor="middle" fill="#34d399"
+                  <text x={st.x} y={st.y - popH + 18} textAnchor="middle" fill="#1D6B34"
                     fontSize={11} fontWeight="800" fontFamily="system-ui">
                     ~{people} odam
                   </text>
-                  <text x={st.x} y={st.y - popH + 29} textAnchor="middle" fill="rgba(255,255,255,0.25)"
+                  <text x={st.x} y={st.y - popH + 29} textAnchor="middle" fill="#888780"
                     fontSize={7} fontFamily="system-ui">
                     {stLines.map((l) => l.name).join(" · ")}
                   </text>
@@ -417,12 +417,12 @@ export default function MetroMap() {
                   {arrivals.map((a, ai) => (
                     <g key={ai}>
                       <circle cx={st.x - 58} cy={st.y - popH + 38 + ai * 14} r={3} fill={a.lineColor} />
-                      <text x={st.x - 50} y={st.y - popH + 41 + ai * 14} fill="rgba(255,255,255,0.5)"
+                      <text x={st.x - 50} y={st.y - popH + 41 + ai * 14} fill="#5F5E5A"
                         fontSize={7.5} fontFamily="system-ui">
                         {a.trainId}
                       </text>
                       <text x={st.x + 60} y={st.y - popH + 41 + ai * 14} textAnchor="end"
-                        fill={a.status === "Stansiyada" ? "#34d399" : "#fbbf24"}
+                        fill={a.status === "Stansiyada" ? "#1D6B34" : "#A86A00"}
                         fontSize={8} fontWeight="700" fontFamily="system-ui">
                         {a.status}
                       </text>
