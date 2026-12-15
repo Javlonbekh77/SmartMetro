@@ -20,6 +20,8 @@ const DWELL = 25;
 
 export interface DirState {
   cars: number[];
+  /** Estimated number of people leaving each car at this station (simulated). */
+  off: number[];
   atStation: boolean;
   etaSeconds: number;
   dwellLeft: number;
@@ -40,9 +42,16 @@ function genCars(): number[] {
   });
 }
 
+// Roughly 5–35% of a car gets off at a given station.
+function genOff(cars: number[]): number[] {
+  return cars.map((n) => Math.round(n * (0.05 + Math.random() * 0.3)));
+}
+
 function genDir(atStation = Math.random() < 0.3): DirState {
+  const cars = genCars();
   return {
-    cars: genCars(),
+    cars,
+    off: genOff(cars),
     atStation,
     etaSeconds: atStation ? 0 : rand(60, 240),
     dwellLeft: atStation ? rand(8, DWELL) : 0,
@@ -53,7 +62,8 @@ function genDir(atStation = Math.random() < 0.3): DirState {
 function tick(d: DirState): DirState {
   if (d.atStation) {
     if (d.dwellLeft > 1) return { ...d, dwellLeft: d.dwellLeft - 1 };
-    return { ...d, atStation: false, etaSeconds: d.headway, headway: rand(180, 300), cars: genCars() };
+    const cars = genCars();
+    return { ...d, atStation: false, etaSeconds: d.headway, headway: rand(180, 300), cars, off: genOff(cars) };
   }
   if (d.etaSeconds > 1) return { ...d, etaSeconds: d.etaSeconds - 1 };
   return { ...d, atStation: true, etaSeconds: 0, dwellLeft: DWELL };
@@ -104,6 +114,19 @@ const level = (n: number) => (n <= 10 ? 1 : n <= 40 ? 2 : 3);
 const FILL: Record<number, string> = { 1: "#2E9E4F", 2: "#F2A30F", 3: "#E03A3A" };
 const DARK: Record<number, string> = { 1: "#1D6B34", 2: "#A86A00", 3: "#9E2222" };
 
+// Alighting estimate shown as a range in the car's top strip.
+// White strip with red figures: stands out on green, amber and red cars alike.
+const OFF_RED = "#D42020";
+const OFF_RANGES: [number, string][] = [
+  [0, "0–1"],
+  [3, "1–3"],
+  [5, "3–5"],
+  [10, "5–10"],
+  [15, "10–15"],
+  [Infinity, "15+"],
+];
+const offRange = (n: number) => OFF_RANGES.find(([max]) => n <= max)![1];
+
 function Person({ x, y }: { x: number; y: number }) {
   return (
     <g>
@@ -132,7 +155,7 @@ function Nose({ a, y, h, s, front }: { a: number; y: number; h: number; s: 1 | -
   );
 }
 
-function Train({ cars, dir }: { cars: number[]; dir: 0 | 1 }) {
+function Train({ cars, off, dir }: { cars: number[]; off: number[]; dir: 0 | 1 }) {
   const W = 180, G = 4, y = 14, h = 222, startX = 68;
   const endX = startX + cars.length * (W + G) - G;
   return (
@@ -141,14 +164,28 @@ function Train({ cars, dir }: { cars: number[]; dir: 0 | 1 }) {
       {cars.map((n, k) => {
         const x = startX + k * (W + G);
         const lv = level(n);
+        const o = Math.min(off[k] ?? 0, n);
         const sp = 48;
         const st = x + W / 2 - ((lv - 1) * sp) / 2;
         return (
           <g key={k}>
             <rect x={x} y={y} width={W} height={h} rx={12} fill={FILL[lv]} stroke={DARK[lv]} strokeWidth={3} className="transition-colors duration-700" />
-            <rect x={x + 12} y={y + 14} width={W - 24} height={30} rx={6} fill="#fff" opacity={0.28} />
+            <rect x={x + 12} y={y + 10} width={W - 24} height={52} rx={9} fill="#FFFFFF" />
+            <circle cx={x + 40} cy={y + 36} r={17} fill={OFF_RED} />
+            <text x={x + 40} y={y + 44} textAnchor="middle" fontSize={24} fontWeight={700} fill="#FFFFFF">↓</text>
+            <text
+              x={x + 108}
+              y={y + 47}
+              textAnchor="middle"
+              fontSize={32}
+              fontWeight={800}
+              fill={OFF_RED}
+              style={{ fontVariantNumeric: "tabular-nums" }}
+            >
+              {offRange(o)}
+            </text>
             {[8, W - 14].map((dx) => (
-              <rect key={dx} x={x + dx} y={y + 56} width={6} height={h - 72} rx={3} fill={DARK[lv]} opacity={0.55} />
+              <rect key={dx} x={x + dx} y={y + 68} width={6} height={h - 84} rx={3} fill={DARK[lv]} opacity={0.55} />
             ))}
             {Array.from({ length: lv }).map((_, j) => <Person key={j} x={st + j * sp} y={y + 74} />)}
             <circle cx={x + 38} cy={y + h + 16} r={12} fill="#444441" />
@@ -195,6 +232,14 @@ function Legend() {
           <span style={{ fontSize: "0.8em", fontWeight: 400, opacity: 0.92 }}>{it.range}</span>
         </span>
       ))}
+      <span
+        className="flex items-center"
+        style={{ gap: "0.45em", padding: "0.35em 0.9em", borderRadius: "0.55em", background: "#fff", color: OFF_RED, border: `2px solid ${OFF_RED}`, fontSize: "1.2em", fontWeight: 600 }}
+      >
+        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "1.2em", height: "1.2em", borderRadius: "50%", background: OFF_RED, color: "#fff", fontSize: "0.85em" }}>↓</span>
+        5–10
+        <span style={{ fontSize: "0.8em", fontWeight: 400, opacity: 0.92 }}>shu bekatda tushadi (taxmin)</span>
+      </span>
     </div>
   );
 }
@@ -282,7 +327,7 @@ export function StationBoard({
       </div>
 
       <div className={`${full ? "flex-1 min-h-0" : ""} flex items-center`} style={{ padding: "1em 0.8em" }}>
-        <Train cars={data.cars} dir={dir} />
+        <Train cars={data.cars} off={data.off} dir={dir} />
       </div>
 
       <div style={{ borderTop: "1px solid #EDE7D3", background: "#FFFFFF", padding: "0.7em 1.3em 0.8em" }}>
