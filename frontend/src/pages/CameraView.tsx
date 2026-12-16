@@ -122,10 +122,24 @@ interface CamSource {
 
 // Real in-carriage CCTV clips shown first in vagon 1.
 const FEATURED = ["vagon_passengers", "vagon_cctv"];
+// Platform clips: only used in the station view, where we count people waiting.
+const PLATFORM = ["platform_boarding", "platform_crowd"];
+const PLATFORM_SPOTS = ["Platforma · 1-kamera", "Platforma · 2-kamera"];
+
+function platformCameras(demo: CameraDemo, stationId: string): CamSource[] {
+  const shift = STATIONS.findIndex((s) => s.id === stationId);
+  return PLATFORM.filter((c) => c in demo.clips).map((clipId, k) => ({
+    clipId,
+    offset: shift * 2.7 + k * 1.3,
+    mirror: shift % 2 === 1,
+  }));
+}
 
 function vagonCameras(demo: CameraDemo, stationId: string, vagonIdx: number): CamSource[] {
   // metro_crowd is an escalator shot, so it can't pass as an in-carriage camera.
-  const all = Object.keys(demo.clips).filter((c) => c !== "metro_crowd" && !FEATURED.includes(c));
+  const all = Object.keys(demo.clips).filter(
+    (c) => c !== "metro_crowd" && !FEATURED.includes(c) && !PLATFORM.includes(c),
+  );
   const featured = vagonIdx === 0 ? FEATURED.filter((c) => c in demo.clips) : [];
   const assigned = demo.stations[stationId]?.[vagonIdx];
   const base = assigned && all.includes(assigned) ? assigned : all[(vagonIdx + 1) % all.length];
@@ -152,6 +166,7 @@ function CameraFeed({
   active,
   onSelect,
   onTime,
+  countLine = true,
 }: {
   src: CamSource;
   clip: CameraDemo["clips"][string];
@@ -161,6 +176,7 @@ function CameraFeed({
   active: boolean;
   onSelect: () => void;
   onTime?: (t: number) => void;
+  countLine?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [time, setTime] = useState(0);
@@ -226,7 +242,7 @@ function CameraFeed({
       />
       {!failed && (
         <svg aria-hidden="true" viewBox={`0 0 ${clip.width} ${clip.height}`} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
-          <path d={`M0 ${Math.floor(clip.height * 0.65)}H${clip.width}`} stroke="#22c55e" strokeWidth="2" />
+          {countLine && <path d={`M0 ${Math.floor(clip.height * 0.65)}H${clip.width}`} stroke="#22c55e" strokeWidth="2" />}
           {frame.boxes.map(([x1, y1, x2, y2, id, confidence]) => {
             const color = TRACK_COLORS[id % TRACK_COLORS.length];
             const [a, b] = flip(x1, x2);
@@ -265,8 +281,11 @@ export default function CameraView() {
   const [activeCam, setActiveCam] = useState(0);
   const [focused, setFocused] = useState(false);
   const [time, setTime] = useState(0);
+  const [mode, setMode] = useState<"vagon" | "platform">("vagon");
+  const isPlatform = mode === "platform";
+  const spots = isPlatform ? PLATFORM_SPOTS : CAMERA_SPOTS;
 
-  const cams = demo ? vagonCameras(demo, station.id, vagonIdx) : [];
+  const cams = demo ? (isPlatform ? platformCameras(demo, station.id) : vagonCameras(demo, station.id, vagonIdx)) : [];
   const activeSrc = cams[activeCam];
   const activeClip = activeSrc && demo?.clips[activeSrc.clipId];
   const stats = activeClip ? frameAt(activeClip.frames, time).stats : EMPTY_STATS;
@@ -295,6 +314,13 @@ export default function CameraView() {
     setTime(0);
   };
 
+  const selectMode = (m: "vagon" | "platform") => {
+    if (m === mode) return;
+    setMode(m);
+    setVagonIdx(0);
+    resetCams();
+  };
+
   const selectStation = (s: Station) => {
     if (s.id === station.id && vagonIdx === 0) return;
     setStation(s);
@@ -309,8 +335,9 @@ export default function CameraView() {
 
   const occPct = Math.min(100, Math.round((stats.detected / 40) * 100));
   const occColor = stats.detected > 30 ? "#E03A3A" : stats.detected > 15 ? "#F2A30F" : "#2E9E4F";
+  const occLabel = stats.detected > 30 ? "Gavjum" : stats.detected > 15 ? "O'rtacha" : isPlatform ? "Kam" : "Bo'sh";
 
-  const thumbs = [0, 1, 2, 3].filter((k) => k !== activeCam);
+  const thumbs = cams.map((_, k) => k).filter((k) => k !== activeCam);
   const cellStyle = (k: number): CSSProperties => {
     if (!focused) return {};
     if (k === activeCam) return { gridColumn: "1 / -1", gridRow: 2 };
@@ -334,8 +361,21 @@ export default function CameraView() {
       <div className="flex-1 flex min-h-0">
         {/* Left — station + vagon selector */}
         <div className="w-48 shrink-0 flex flex-col" style={{ borderRight: `1px solid ${C.line}`, background: C.panel }}>
-          <div className="px-3 pt-3 pb-2">
-            <span className="text-[11px] font-semibold" style={{ color: C.faint }}>Stansiyalar</span>
+          <div className="px-2 pt-3 pb-2">
+            <div className="grid grid-cols-2 gap-1 rounded-lg p-1" style={{ background: "#EDE7D0" }} role="tablist" aria-label="Kamera turi">
+              {([["vagon", "Vagonlar"], ["platform", "Stansiyalar"]] as const).map(([m, label]) => (
+                <button
+                  key={m}
+                  role="tab"
+                  aria-selected={mode === m}
+                  onClick={() => selectMode(m)}
+                  className="rounded-md py-1.5 text-[12px] font-semibold transition-colors"
+                  style={mode === m ? { background: C.card, color: C.text, boxShadow: "0 1px 2px rgba(0,0,0,.08)" } : { color: C.muted }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto px-2 space-y-0.5">
             {STATIONS.map((s) => {
@@ -352,7 +392,7 @@ export default function CameraView() {
                     <span className="text-[10px] ml-auto" style={{ color: isActive ? "#633806" : C.faint }}>{s.line}</span>
                   </button>
 
-                  {isActive && (
+                  {isActive && !isPlatform && (
                     <div className="ml-4 mt-1 mb-2 space-y-0.5">
                       {s.vagons.map((v, vi) => (
                         <button
@@ -387,10 +427,12 @@ export default function CameraView() {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2 py-0.5 rounded text-[12px] font-semibold text-white" style={{ background: station.color }}>{station.name}</span>
             <span className="px-2 py-0.5 rounded text-[12px] font-semibold" style={{ background: "#F5C518", color: "#412402" }}>
-              {station.vagons[vagonIdx].label}
+              {isPlatform ? "Platforma" : station.vagons[vagonIdx].label}
             </span>
             <span className="text-[12px]" style={{ color: C.muted }}>
-              {focused ? `${activeCam + 1}-kamera · ${CAMERA_SPOTS[activeCam]}` : "4 ta kamera — kattalashtirish uchun bittasini bosing"}
+              {focused
+                ? `${activeCam + 1}-kamera · ${spots[activeCam]}`
+                : `${cams.length || (isPlatform ? 2 : 4)} ta kamera — kattalashtirish uchun bittasini bosing`}
             </span>
             <span className="ml-auto font-mono text-[11px] tabular-nums" style={{ color: C.muted }}>
               {liveClock.toLocaleDateString("uz-UZ")} · {liveClock.toLocaleTimeString("uz-UZ", { hour12: false })}
@@ -410,8 +452,8 @@ export default function CameraView() {
             className="flex-1 min-h-0 grid gap-2"
             style={
               focused
-                ? { gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateRows: "minmax(0, 24%) minmax(0, 1fr)" }
-                : { gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: "repeat(2, minmax(0, 1fr))" }
+                ? { gridTemplateColumns: `repeat(${Math.max(1, cams.length - 1)}, minmax(0, 1fr))`, gridTemplateRows: "minmax(0, 24%) minmax(0, 1fr)" }
+                : { gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: `repeat(${isPlatform ? 1 : 2}, minmax(0, 1fr))` }
             }
           >
             {demo &&
@@ -420,7 +462,8 @@ export default function CameraView() {
                   <CameraFeed
                     src={src}
                     clip={demo.clips[src.clipId]}
-                    label={CAMERA_SPOTS[k]}
+                    label={spots[k]}
+                    countLine={!isPlatform}
                     index={k}
                     small={focused && k !== activeCam}
                     active={k === activeCam}
@@ -437,6 +480,13 @@ export default function CameraView() {
           </div>
 
           {/* Stats bar */}
+          {isPlatform ? (
+            <div className="h-20 shrink-0 rounded-xl flex items-center justify-center gap-4 px-6" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+              <span className="text-[13px] font-semibold" style={{ color: C.muted }}>Platformada hozir</span>
+              <span className="text-4xl font-bold tabular-nums" style={{ color: occColor }}>{stats.detected}</span>
+              <span className="text-[13px] font-semibold" style={{ color: C.muted }}>kishi</span>
+            </div>
+          ) : (
           <div className="h-20 shrink-0 rounded-xl flex items-center justify-around px-6" style={{ background: C.card, border: `1px solid ${C.line}` }}>
             <StatBlock value={stats.detected} label="Aniqlangan" accent={C.green} />
             <div className="w-px h-8" style={{ background: C.line }} />
@@ -446,6 +496,7 @@ export default function CameraView() {
             <div className="w-px h-8" style={{ background: C.line }} />
             <StatBlock value={`↓ ${forecastMin}–${forecastMax}`} label="Taxminiy tushish prognozi" accent={C.red} />
           </div>
+          )}
         </div>
 
         {/* Right — detail panel */}
@@ -456,10 +507,10 @@ export default function CameraView() {
               <span className="text-[15px] font-bold" style={{ color: C.text }}>{station.name}</span>
             </div>
             <div className="text-[12px]" style={{ color: C.muted }}>
-              {station.line} liniyasi · {station.vagons[vagonIdx].label}
+              {station.line} liniyasi · {isPlatform ? "Platforma" : station.vagons[vagonIdx].label}
             </div>
             <div className="text-[12px] mt-0.5 font-semibold" style={{ color: C.text }}>
-              {activeCam + 1}-kamera · {CAMERA_SPOTS[activeCam]}
+              {spots[activeCam]}
             </div>
           </div>
 
@@ -467,9 +518,10 @@ export default function CameraView() {
             <div className="text-[11px] font-semibold" style={{ color: C.faint }}>AI natijalar</div>
 
             <div className="rounded-lg p-3" style={{ background: "#EAF3DE" }}>
-              <div className="text-[11px] mb-1" style={{ color: C.green }}>Aniqlangan odamlar</div>
+              <div className="text-[11px] mb-1" style={{ color: C.green }}>{isPlatform ? "Platformadagi odamlar" : "Aniqlangan odamlar"}</div>
               <div className="text-3xl font-bold tabular-nums" style={{ color: C.green }}>{stats.detected}</div>
             </div>
+            {!isPlatform && (<>
 
             <div className="rounded-lg p-3" style={{ background: "#FCEBEB" }}>
               <div className="text-[11px] mb-1" style={{ color: C.red }}>Taxminiy tushish prognozi</div>
@@ -490,10 +542,11 @@ export default function CameraView() {
                 <div className="text-xl font-bold tabular-nums" style={{ color: C.amber }}>{stats.exits}</div>
               </div>
             </div>
+            </>)}
           </div>
 
           <div className="px-4 py-3 mt-auto" style={{ borderTop: `1px solid ${C.line}` }}>
-            <div className="text-[11px] font-semibold mb-2" style={{ color: C.faint }}>Vagon holati</div>
+            <div className="text-[11px] font-semibold mb-2" style={{ color: C.faint }}>{isPlatform ? "Platforma holati" : "Vagon holati"}</div>
             <div className="flex items-center gap-2">
               <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: "#EDE7D0" }}>
                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${occPct}%`, background: occColor }} />
@@ -501,7 +554,7 @@ export default function CameraView() {
               <span className="text-[12px] font-semibold tabular-nums" style={{ color: C.text }}>{occPct}%</span>
             </div>
             <div className="text-[12px] font-semibold mt-1" style={{ color: occColor }}>
-              {stats.detected > 30 ? "Gavjum" : stats.detected > 15 ? "O'rtacha" : "Bo'sh"}
+              {occLabel}
             </div>
           </div>
         </div>
